@@ -81,7 +81,7 @@ D5 girişi şu an D5'in kendi sayfasını programın içinde açar. D5 Arco'nun 
 
 ## Kurulum
 
-Kurulum dosyaları [Releases](https://github.com/ozangulec26/4a.app/releases) sayfasında yer alır.
+Henüz yayımlanmış bir sürüm yok. Kurulum dosyaları şimdilik [Actions, Kurulum dosyaları](https://github.com/ozangulec26/4a.app/actions/workflows/kurulum.yml) sayfasındadır: en üstteki yeşil çalışmayı aç, alttaki `4a-render-mac` ya da `4a-render-windows` paketini indir (GitHub oturumu gerekir). `v…` etiketi gönderildiğinde dosyalar [Releases](https://github.com/ozangulec26/4a.app/releases) sayfasına da eklenir.
 
 | Bilgisayar | Dosya |
 | --- | --- |
@@ -91,7 +91,7 @@ Kurulum dosyaları [Releases](https://github.com/ozangulec26/4a.app/releases) sa
 
 Dosyalar henüz ücretli geliştirici sertifikasıyla imzalı değil, bu yüzden ilk açılışta uyarı çıkar. **Mac:** programı açmayı dene, sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç"a bas. **Windows:** "Ek bilgi", ardından "Yine de çalıştır".
 
-Program her açılışta bu sayfadaki son sürüme bakar. Yeni sürüm varsa arka planda indirir, dosyanın özetini doğrular ve kurar; istersen üst bardan hemen, istersen bir sonraki açılışta.
+Program her açılışta Releases sayfasındaki son sürüme bakar. Yeni sürüm varsa arka planda indirir, dosyanın özetini doğrular ve kurar; istersen üst bardan hemen, istersen bir sonraki açılışta.
 
 ## Hesaplar ve gizlilik
 
@@ -120,6 +120,10 @@ npm run dist:win # Windows'ta exe
 | `renderer/index.html` | Arayüz, zeminler ve cam efektleri |
 | `renderer/bridge.js` | Arayüzü bilgisayardaki kayıtlara bağlayan katman |
 | `renderer/account.js` | Hesap paneli |
+| `renderer/sahne.js` | Sahne komutları, prompt kurma, konum ve kamera |
+| `renderer/ekler.js` | Kütüphane, görselden okuma, çevre yazma, arama |
+| `renderer/kutuphane/` | 1248 prompt, `scripts/kutuphane/` üretir |
+| `skill/` | Claude skill'leri |
 
 ## Lisanslar
 

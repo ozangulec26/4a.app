@@ -11,7 +11,7 @@ Kullanıcının beğendiği, denenmiş prompt seti. Amaç: binanın şekli, malz
 
 1. Kullanıcının yüklediği görsele bak. BUILDING bölümündeki köşeli parantezleri o binaya göre doldur: kat sayısı, her malzemenin rengi ve yeri, çerçeve, korkuluk, saçak, çatı. Görselde görünmeyen bir şeyi yazma.
 2. Prompt'u tek parça ve kopyalanabilir tek bir kod bloğunda ver. Dil varsayılan olarak İngilizcedir. Kullanıcı Türkçe isterse ya da Render Stüdyosu'nda `settings/arayuz` belgesinin `dil` alanı `tr` ise Türkçe ver. Parça parça değişiklik listesi verme. Açıklamayı Türkçe ve kısa yaz.
-3. LIGHT, SKY, LIGHTING, ATMOSPHERE ve ENVIRONMENT metinlerini kullanıcı istemedikçe değiştirme. Beğenilen renk tonları ve atmosfer bunlardan geliyor.
+3. LIGHT, SKY ve ATMOSPHERE metinlerini kullanıcı istemedikçe değiştirme. ENVIRONMENT ve LIGHTING için aşağıdaki Gerçekçilik bölümünü uygula. Beğenilen renk tonları ve atmosfer bunlardan geliyor.
 4. "Sabah" veya "gündüz" denirse 1 numaralı prompt'u kullan. Işığı 16:30 civarıdır. Kullanıcı gerçekten sabah saati isterse yalnızca LIGHT bölümünü uyarla.
 5. Hangi görselin kastedildiği belirsizse en olası olanı ver ve hangisi olduğunu bir cümleyle söyle.
 
@@ -147,6 +147,68 @@ IMPROVE ONLY listesindeki malzemeleri binaya göre uyarla. Araç yalnızca kare 
 ```
 OUTPUT FORMAT: square image, 2K resolution. Keep the original photo at full width and unchanged. Fill the extra space by naturally extending the sky upward and the road and grass downward. No black bars, no borders, no empty areas.
 ```
+
+## Gerçekçilik (her prompta eklenir)
+
+Bu bölümler gündüz ve akşam promptlarında CAMERA'dan önce yer alır. Akşamda LIGHTING bölümünün yerine aşağıdaki metin geçer.
+
+- Prompttan önce konumu bil. Projede yoksa bir kez sor: adres, koordinat ya da harita bağlantısı.
+- Görselin etiketine güvenme. Zemini düz yeşil, yolu düz renk, komşu binaları boş kütle olan görsel ham modeldir. Ham modele akşam promptu (2) uygulanmaz, çünkü o prompt yolu ve ağaçları korur. Önce gündüz üretilir ya da gündüz promptunun ışığı akşama çevrilir.
+- ENVIRONMENT bölümünü görseldeki yerleşime göre bölge bölge yaz: ön plan, sol, sağ, arka, ufuk. Emin olmadığın bir şeyi o yere özgüymüş gibi yazma.
+- Tarihi ve eski ahşap yapılarda CONDITION bölümünü kullanma.
+
+Her ikisi:
+
+```
+CONDITION:
+The building is newly completed and well kept: clean true surfaces, crisp edges, evenly aligned panels, fresh joints and spotless glass. Realism comes from light, depth and fine material grain, never from dirt. No stains, streaks, cracks, faded paint or grey cast.
+
+GLASS AND HIGHLIGHTS:
+Every pane behaves like real glass. It reflects the actual sky gradient, trees and opposite side of the street, and lets the room behind show through, with the balance changing by viewing angle. Neighbouring panes tilt very slightly differently, so reflections break and shift from window to window with a faint waviness. Glass railings are clear, with a thin greenish edge, a soft highlight along the top and a slight refraction of whatever is behind them. A pale blue or grey tint in the 3D model only stands for clear glass. A few small, natural glints appear where light meets glass edges, metal and car paint, with a very slight bloom around bright sources. No starbursts and no uniform blue or grey fill.
+
+COLOR GRADING:
+Developed like a raw photograph by an architectural photographer: neutral whites stay clean, material colors stay true, highlights roll off smoothly, shadows are deep but open, with gentle local contrast. No filter look, no grey haze.
+```
+
+Ham modelden başlarken (komşu yapı istenmiyorsa Neighbours satırı ağaç ve bitkiyle değiştirilir):
+
+```
+REAL SURROUNDINGS:
+Everything around the building in the input image is only a 3D placeholder: the flat green lawn, the plain brown or grey road, blank building masses, copied trees and the empty horizon. Replace every one of them, keeping the same position, levels and real-world scale. None of these flat surfaces may remain visible.
+- Ground: asphalt with fine aggregate, faint tyre polish, subtle tone changes, a gutter line and a manhole cover. Pavement made of individual slabs with joints and stone kerbs. Lawn with uneven blades, mixed greens and an irregular edge.
+- Neighbours: every blank mass becomes a real, inhabited building with windows, balconies, a roof and entrances, at the same position and height, only lower in contrast than the main building.
+- Trees: each one different, with a believable species, trunk, branching and gaps of sky, rooted in soil or a tree pit.
+- Depth: clear near, middle and far layers up to the horizon, softened by air. No empty grey or white area.
+- One picture: the surroundings share the same light, perspective, grain and color as the building, with contact shadows where things meet the ground. Detail is photographic, softer with distance, not equally sharp everywhere.
+```
+
+Gündüz:
+
+```
+SHADOWS:
+Remove the shadows baked into the input image and rebuild them from the single light described under LIGHT. All shadows share one direction and softness, get softer with distance and keep visible detail inside.
+```
+
+Akşam ve gece:
+
+```
+LIGHTING:
+Realistic evening architectural lighting in warm white (2700K-3000K), balanced against the cooler light of the sky.
+- Interior: about a third of the windows are lit, in an irregular pattern, each with its own brightness. Behind the glass there is real depth: a ceiling, a lamp, curtain folds, edges of furniture. Sheer curtains filter the light, brighter close to the lamp and fading towards the sides. Never flat glowing rectangles. The other windows stay dark.
+- Light leaving the windows: it falls softly on the reveals, sills, balcony floors, soffits and railings and fades naturally with distance.
+- Balconies: small recessed ceiling downlights that graze the wall, so the relief of the material and its joints becomes visible inside each soft pool of light.
+- Ground floor: if it is glazed, a dim interior with depth behind the glass and soft light reaching the paving in front.
+- Garden: only a few very low, hidden ground lights.
+Every light has a source, a soft edge and a natural falloff. No strong beams, no overexposed windows, no colored light.
+
+SHADOWS:
+The sun is below the horizon. Remove every sun shadow baked into the input image: on the neighbouring buildings, the facade, the road, the paving and the lawn. No hard-edged or diagonal shadow may remain anywhere. The scene has only soft, wide shadows from the sky light, under the car, eaves, balconies and trees, and short soft ones next to a lamp. The moon is only a small detail in the sky. It lights nothing and casts no visible shadow.
+
+COLOR GRADING:
+Developed like a raw photograph by an architectural photographer: neutral whites stay clean, material colors stay true, highlights roll off smoothly, shadows are deep but open, with gentle local contrast. No filter look, no grey haze. Cool sky light and warm interior light are clearly separated and meet softly on the facade. No single violet or blue wash over the whole image.
+```
+
+AVOID listesine ekle: `blank building masses, flat green lawn, plain untextured road, empty horizon, opaque blue railings, dirty or aged facade`. Akşam ve gecede ayrıca: `sun shadows, hard-edged shadows, flat glowing windows`.
 
 ## Kısa düzeltmeler
 
