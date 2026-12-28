@@ -40,6 +40,7 @@ D5 Arco, D5'in yapay zekâ tasarım aracıdır ve bu programda render motoru ola
 - **Görseller:** sürükle bırak, kopyala yapıştır, büyütme, indirme
 - **Karşılaştırma:** referans ile çıktı arasında kaydırıcı
 - **Claude sohbeti:** kendi API anahtarınla, görselleri okuyarak. Anahtar yoksa **demo modu** açılır ve hazır bir yanıt gösterir
+- **Önbellek:** Ayarlar penceresinde hangi dosyanın nerede durduğu ve ne kadar yer kapladığı, geçici önbelleği temizleme, kayıt klasörünü seçme
 - **Hesaplar:** sol alttaki hesap düğmesinden Claude ve D5 Arco için giriş ve çıkış
 - **Görünüm:** sekiz canlı zemin (Aurora dahil), on renk takımı, ışığı kıran cam yüzeyler ve hareket bulanıklığı
 

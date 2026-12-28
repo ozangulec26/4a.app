@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { Store } = require('./store');
 const { listModels, streamMessage } = require('./claude');
 const { Updater } = require('./updater');
+const storage = require('./storage');
 
 const ROOT = path.join(__dirname, '..', 'renderer');
 const D5_URL = 'https://myspace.d5render.com/login';
@@ -132,7 +133,26 @@ function menu() {
 const own = e => e.senderFrame?.url?.startsWith('studyo://uygulama/');
 const handle = (name, fn) => ipcMain.handle(name, (e, ...a) => { if (!own(e)) throw new Error('izin yok'); return fn(...a); });
 
+/* görsellerin dışarı kaydedildiği klasör: kullanıcı seçmediyse İndirilenler */
+const saveDir = () => { const d = config.get('kayit'); return d && fs.existsSync(d) ? d : app.getPath('downloads'); };
+const usage = async () => { const r = await storage.report({ data: app.getPath('userData'), exe: process.execPath, platform: process.platform, saveDir: saveDir() }); r.home = app.getPath('home'); return r; };
+
 function wire() {
+  handle('storage:info', usage);
+  handle('storage:open', async id => {
+    if (id === 'kayit') return void shell.openPath(saveDir());
+    const i = (await usage()).items.find(x => x.id === id);
+    if (i) { if (fs.existsSync(i.path)) shell.showItemInFolder(i.path); else shell.openPath(app.getPath('userData')); }
+  });
+  handle('storage:clear', async () => {
+    for (const s of [session.defaultSession, session.fromPartition('persist:d5')]) { await s.clearCache(); await s.clearCodeCaches({}); }
+    return usage();
+  });
+  handle('storage:folder', async () => {
+    const r = await dialog.showOpenDialog(win, { defaultPath: saveDir(), properties: ['openDirectory', 'createDirectory'] });
+    if (!r.canceled && r.filePaths[0]) config.set('kayit', r.filePaths[0]);
+    return usage();
+  });
   handle('db:all', () => store.all());
   handle('db:set', (key, value) => store.set(String(key), value));
   handle('db:delete', key => store.delete(String(key)));
@@ -145,9 +165,10 @@ function wire() {
   });
   handle('blob:delete', id => { if (/^[a-f0-9-]{36}$/.test(id)) for (const f of [id, id + '.type']) fs.rmSync(path.join(blobs, f), { force: true }); });
   handle('file:save', async (name, bytes) => {
-    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), path.basename(String(name))) });
+    const r = await dialog.showSaveDialog(win, { defaultPath: path.join(saveDir(), path.basename(String(name))) });
     if (r.canceled || !r.filePath) return false;
     await fs.promises.writeFile(r.filePath, Buffer.from(bytes));
+    config.set('kayit', path.dirname(r.filePath));
     return true;
   });
   handle('account:get', account);
