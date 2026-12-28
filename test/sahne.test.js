@@ -1,13 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-/* sahne.js tarayıcı dosyasıdır; burada yalnızca prompt kuran işlevi sahte bir sayfayla çalıştırılır */
-function load(dil) {
-  const html = fs.readFileSync(path.join(__dirname, '../renderer/index.html'), 'utf8'), m = html.slice(html.indexOf('id="skill">') + 11), SKILL = JSON.parse(m.slice(0, m.indexOf('</script>')));
-  const node = () => { const n = { dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute() {}, append() {}, prepend() {}, after() {}, querySelectorAll: () => [], addEventListener() {}, placeholder: '' }; return n; };
-  const doc = { getElementById: node, createElement: () => ({ ...node(), children: [] }), addEventListener() {} }, win = { AYAR: { dil }, RS: { SKILL, pid: null, res: '2K' } };
-  new Function('window', 'document', 'addEventListener', 'dispatchEvent', 'innerWidth', fs.readFileSync(path.join(__dirname, '../renderer/sahne.js'), 'utf8'))(win, doc, () => {}, () => {}, 1200);
-  return win.SAHNE;
-}
+const { load } = require('./sahne-yukle');
 const B = { f: '5', m: 'cream', c: 'white BMW X5' };
 test('her zaman, hava, açı ve dil birleşimi eksiksiz prompt verir', () => {
   const S = load('en');
@@ -22,7 +15,7 @@ test('seçim yoksa denenmiş gündüz metni değişmez', () => { const p = load(
 test('dikey kadraj ve çözünürlük doku promptuna girer', () => { const S = load('en'); assert.match(S.build('doku', null, { o: 'dikey' }, 0, '4K'), /9:16 vertical portrait image, 4K resolution/); assert.match(S.build('doku', null, { o: 'kare' }, 1, '2K'), /1:1 kare görsel/); });
 test('komutlar okunur, kalan istek ayrılır', () => {
   const p = load('en').parse;
-  assert.deepEqual(p('/akşam /ilkbahar prompt oluştur'), { s: { t: 'aksam', m: 'ilkbahar' }, loc: '', doku: false, n: 2, rest: '' });
+  assert.deepEqual(p('/akşam /ilkbahar prompt oluştur'), { s: { t: 'aksam', m: 'ilkbahar' }, loc: '', doku: false, n: 2, p: 0, rest: '' });
   assert.deepEqual(p('/AKŞAM /Kış, /yağmurlu /drone /50mm').s, { t: 'aksam', m: 'kis', w: 'yagmur', a: 'drone', l: '50' });
   assert.equal(p('/günbatımı cepheyi biraz aç').rest, 'cepheyi biraz aç'); assert.equal(p('7/24 açık /bilinmeyen').n, 0);
   assert.equal(p('/konum Kartal sahil, 12/3 /gece prompt oluştur').loc, 'Kartal sahil, 12/3'); assert.equal(p('/konum Kartal sahil, 12/3 /gece prompt oluştur').s.t, 'gece'); assert.equal(p('/konum 40.8772, 29.2351').loc, '40.8772, 29.2351');

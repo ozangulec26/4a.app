@@ -654,5 +654,5 @@ use('db').then(d=>{db=d;drawTop();if(!d){note('Kayıtlara ulaşılamıyor.');not
   const t=setTimeout(()=>note('Kayıtlara henüz ulaşılamadı, deneniyor…'),10000);let first=true;
   db.collection('projects').orderBy('at','desc').limit(200).onSnapshot(s=>{clearTimeout(t);P=s.docs.map(x=>({...x.data(),id:x.id}));
     if(first||!proj()){if(!P.length&&s.metadata.fromCache)return;first=false;const w=ls('rs-p');open(proj()?pid:(P.find(p=>p.id===w)||P[0])?.id??null)}else drawTop()},e=>{clearTimeout(t);err(e)})});
-</script><script src="ayarlar.js"></script><script src="account.js"></script><script src="sahne.js"></script><script src="ekler.js"></script>
+</script><script src="ayarlar.js"></script><script src="account.js"></script><script src="kutuphane-dizin.js"></script><script src="sahne.js"></script><script src="ekler.js"></script>
 </body></html>

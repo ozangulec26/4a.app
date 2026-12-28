@@ -1,6 +1,8 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.21';
+window.SURUM = '1.0.22';
 window.SURUM_NOTU = [
+  'Prompt kütüphanesi: 1248 ayrıntılı prompt. Claude görseldeki yapıya ve çevreye uygun olanı kendi seçiyor, her saat, mevsim ve havayla çalışıyor.',
+  'Yazma alanındaki kitap simgesiyle kütüphaneyi aç, ara, oku ve istediğini kullan. /p0259 gibi numarayla da çağırabilirsin.',
   'Simgeler artık komut yazıyor: /akşam /ilkbahar prompt oluştur. Seçtiğin zaman, mevsim ve hava prompta kesin giriyor.',
   'Bina görselden bir kez okunuyor, sonraki promptlarda aynı bilgi kullanılıyor.',
   'Konum simgesi: adres, koordinat ya da harita bağlantısı. /konum yazarak da verebilirsin.',
