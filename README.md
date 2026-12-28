@@ -82,10 +82,11 @@ Program her açılışta bu sayfadaki son sürüme bakar. Yeni sürüm varsa ark
 
 ## Hesaplar ve gizlilik
 
-- **Claude** bir API anahtarıyla bağlanır. Anahtar [Claude Console](https://platform.claude.com/settings/keys)'dan alınır ve kullandıkça ücretlenir; Claude Pro veya Max aboneliğinden ayrıdır.
+- **Claude, ChatGPT ve Gemini** API anahtarıyla bağlanır: [Claude Console](https://platform.claude.com/settings/keys), [OpenAI](https://platform.openai.com/api-keys), [Google AI Studio](https://aistudio.google.com/apikey). Claude ve OpenAI kullandıkça ücretlenir ve aboneliklerden ayrıdır. Gemini'nin ücretsiz katmanında gönderilenleri Google ürünlerini geliştirmek için kullanabilir.
+- Son giriş yapılan hesap yanıtları verir. Birden çok hesap bağlıysa Ayarlar, Hesaplar sayfasından seçilir.
 - Anahtar yalnızca senin bilgisayarında, işletim sisteminin anahtar kasasıyla şifrelenerek saklanır. Sohbete, projelere veya bu depoya yazılmaz.
 - **D5** şifreni programa değil, D5'in kendi sayfasına girersin. Program şifreyi görmez.
-- Projeler ve görseller bilgisayarında kalır. Yalnızca Claude'a mesaj gönderdiğinde o sohbet, seçili görsel ve referans görsel Anthropic'e gider.
+- Projeler ve görseller bilgisayarında kalır. Yalnızca mesaj gönderdiğinde o sohbet, seçili görsel ve referans görsel, yanıtları veren hesabın şirketine (Anthropic, OpenAI ya da Google) gider.
 
 ## Geliştirme
 
