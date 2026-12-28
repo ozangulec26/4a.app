@@ -166,6 +166,7 @@ function wire() {
   handle('account:disconnect', () => { memoryKey = ''; config.set('claude', {}); return account(); });
   handle('account:rename', (kind, name) => { if (kind === 'claude' || kind === 'd5') config.set(kind, { ...config.get(kind), name: String(name).slice(0, 60) }); return account(); });
   handle('account:keys', () => openExternal(KEYS_URL));
+  handle('app:version', () => app.getVersion());
   handle('d5:open', openD5);
   handle('d5:logout', async () => { d5?.close(); await session.fromPartition('persist:d5').clearStorageData(); config.set('d5', {}); return account(); });
   handle('claude:send', async (id, body) => {

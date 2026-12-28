@@ -38,7 +38,8 @@
   }
   function draw(a) {
     const c = a.claude, d = a.d5;
-    $('acc').classList.toggle('on', c.connected);
+    $('acc').classList.toggle('on', c.connected); $('acl').hidden = c.connected; $('acn').hidden = !c.connected; if (c.connected) name($('acn'), c.name || 'Claude');
+    $('acc').setAttribute('aria-label', c.connected ? `Hesaplar, ${c.name || 'Claude'}` : 'Giriş yap');
     row('cl', c.connected, c.name || 'Claude', c.connected ? `Claude, anahtar …${c.hint}` : 'Demo modu');
     row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : 'Bağlı değil');
     if (c.connected) $('aform').hidden = true;
@@ -80,5 +81,12 @@
   host.update.onState((state, x) => { const b = $('upd'); b.hidden = state === 'yok'; b.disabled = state !== 'hazir'; b.textContent = state === 'hazir' ? `${x} hazır, yenile` : `Güncelleniyor %${x}`; });
   $('upd').onclick = () => { $('upd').disabled = true; $('upd').textContent = 'Kuruluyor…'; host.update.apply(); };
   editable($('clnm'), 'claude'); editable($('d5nm'), 'd5');
+  /* sağ alt: sürüm ve kısa notları */
+  host.version().then(v => { $('ver').textContent = 'Sürüm ' + v; $('dn2h').textContent = 'Sürüm ' + v; });
+  $('dn2l').replaceChildren(...(window.SURUM_NOTU || []).map(t => { const l = document.createElement('li'); l.textContent = t; return l; }));
+  const notes = on => { if (on === $('dn2').open) return; if (on) { dispatchEvent(new Event('sakin')); $('dn2').show(); } else $('dn2').close(); $('ver').setAttribute('aria-expanded', on); };
+  $('ver').onclick = () => notes(!$('dn2').open);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#dn2,#ver')) notes(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') notes(false); });
   host.account.get().then(draw);
 })();

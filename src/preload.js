@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const call = (name, ...a) => ipcRenderer.invoke(name, ...a);
 contextBridge.exposeInMainWorld('studyo', {
   platform: process.platform,
+  version: () => call('app:version'),
   db: { all: () => call('db:all'), set: (k, v) => call('db:set', k, v), delete: k => call('db:delete', k) },
   blob: { add: (bytes, type) => call('blob:add', bytes, type), delete: id => call('blob:delete', id) },
   save: (name, bytes) => call('file:save', name, bytes),
