@@ -22,7 +22,7 @@
   const set = (k, v, cam) => { A[k] = v; apply(cam); marks(); save(); };
 
   /* ---- menü ---- */
-  const tabs = [...$('nav').children];
+  const tabs = [...$('nav').querySelectorAll('button')];
   let now = 'gorunum';
   function open(p, focus) {
     now = p;
@@ -34,6 +34,20 @@
   tabs.forEach(t => { t.onclick = () => open(t.dataset.p); });
   $('nav').onkeydown = e => { const i = tabs.findIndex(t => t.dataset.p === now), d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); open(tabs[(i + d + tabs.length) % tabs.length].dataset.p, true); } };
   addEventListener('ayarac', () => { open(now); host.account.get().then(accounts); });
+  /* arama: bölüm adına ve içindeki yazılara bakar */
+  const MORE = { hesap: 'claude d5 arco api anahtarı giriş çıkış ad model oturum şifre', onbellek: 'görseller projeler geçici temizle yedek klasör disk alan', surum: 'güncelleme sürüm github lisans depo yenilikler', kisayol: 'klavye kısayol tuş' };
+  const low = t => t.toLocaleLowerCase('tr');
+  function find() {
+    const q = low($('dzf').value.trim()); let hit = null;
+    for (const t of tabs) { const ok = !q || low(t.textContent + ' ' + $('pane-' + t.dataset.p).textContent + ' ' + (MORE[t.dataset.p] || '')).includes(q); t.hidden = !ok; if (ok && q) hit ||= t.dataset.p; }
+    for (const h of $('nav').querySelectorAll('hr')) h.hidden = !!q;
+    $('dzn').hidden = !q || !!hit;
+    for (const x of document.querySelectorAll('#dzb :is(.ar,.kr)')) x.classList.toggle('hit', !!q && low(x.textContent).includes(q));
+    return hit;
+  }
+  $('dzf').oninput = () => { const h = find(); if (h && !tabs.some(t => !t.hidden && t.dataset.p === now)) { open(h); find(); } };
+  $('dzf').onkeydown = e => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); const t = tabs.find(x => !x.hidden); if (t) open(t.dataset.p, true); } if (e.key === 'Escape' && $('dzf').value) { e.stopPropagation(); e.preventDefault(); $('dzf').value = ''; find(); } };
+  addEventListener('ayarac', () => { $('dzf').value = ''; find(); });
   const go = p => { now = p; if ($('dz').open) open(p); else $('bgo').click(); };
 
   /* ---- hesaplar ---- */
