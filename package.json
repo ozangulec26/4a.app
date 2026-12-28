@@ -1,6 +1,6 @@
 {
   "name": "4a-app",
-  "productName": "Render Stüdyosu",
+  "productName": "Render Studyosu",
   "version": "1.0.0",
   "description": "Claude ile mimari çizim ve prompt, D5 Arco ile render: mimarlar için masaüstü stüdyosu",
   "author": "ozangulec26",
@@ -15,14 +15,59 @@
     "dist:mac": "npm run font && electron-builder --mac --publish never",
     "dist:win": "npm run font && electron-builder --win --publish never"
   },
-  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
   "build": {
     "appId": "app.fourA.renderstudyosu",
     "artifactName": "Render-Studyosu-${version}-${arch}.${ext}",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**", "renderer/**", "licenses/**", "build/icon.png"],
-    "mac": { "category": "public.app-category.graphics-design", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Render Stüdyosu" }
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "renderer/**",
+      "licenses/**",
+      "build/icon.png"
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "CFBundleDisplayName": "Render Stüdyosu"
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Render Stüdyosu"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ozangulec26/4a.app.git"
   }
 }
