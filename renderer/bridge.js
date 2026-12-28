@@ -52,7 +52,7 @@
   const waiting = new Map();
   host.claude.onText((id, text) => waiting.get(id)?.({ text }));
 
-  const DEMO = 'Anahtarsız kullanımdasın. Gündüz, akşam ve doku promptlarını burada hazırlayabilirim, diğer sorular için kendi Claude planını ya da API anahtarını kullan.';
+  const DEMO = 'Anahtarsız kullanımdasın. Gündüz, akşam ve doku promptlarını burada hazırlayabilirim, diğer sorular için Ayarlar, Hesaplar sayfasından Claude, ChatGPT ya da Gemini anahtarını gir.';
   async function demo(opt) {
     let t = '';
     for (const w of DEMO.split(/(?<=\s)/)) {
@@ -63,7 +63,7 @@
   }
   /* ilk mesaj kurallardır, system alanına gider; geri kalanı sohbet geçmişidir */
   async function sample(input, opt = {}) {
-    if (!(await host.account.get()).claude.connected) return demo(opt);
+    if (!(await host.account.get()).ai.connected) return demo(opt);
     const [rules, ...rest] = input;
     while (rest.length > 1 && rest[0].role !== 'user') rest.shift();
     const messages = rest.map(m => ({ role: m.role, content: m.content }));

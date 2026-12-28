@@ -8,7 +8,7 @@
   const fmt = b => (b >= 1e9 ? nf(2).format(b / 1e9) + ' GB' : b >= 1e6 ? nf(1).format(b / 1e6) + ' MB' : b >= 1e3 ? nf(0).format(b / 1e3) + ' KB' : b + ' B');
 
   /* ---- kayıt ---- */
-  const FIRST = { head: '', body: '', hw: 600, fw: 700, fz: 100, cb: 100, ct: 1, fps: 30, freeze: false, model: '', res: '2K', note: '', slash: '', enter: true };
+  const FIRST = { head: '', body: '', hw: 600, fw: 700, fz: 100, cb: 100, ct: 1, fps: 30, freeze: false, model: '', res: '2K', note: '', slash: '', dil: 'en', enter: true };
   const A = window.AYAR = { ...FIRST };
   let timer = 0;
   const save = () => { clearTimeout(timer); timer = setTimeout(() => host.db.set('settings/arayuz', { ...A }).catch(console.error), 250); };
@@ -51,9 +51,10 @@
   const go = p => { now = p; if ($('dz').open) open(p); else $('bgo').click(); };
 
   /* ---- hesaplar ---- */
-  const ICON = { claude: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', d5: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500', out: 'M10 4H6.500A2.500 2.500 0 0 0 4 6.500v11A2.500 2.500 0 0 0 6.500 20H10M15 8l4 4-4 4M19 12H9' };
+  const ICON = { openai: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 1 0 0-17M8.500 10.200h7M8.500 13.800h4.500', gemini: 'M12 3c.8 5.200 3.800 8.200 9 9-5.200.8-8.200 3.800-9 9-.8-5.200-3.800-8.200-9-9 5.200-.8 8.200-3.800 9-9z', claude: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', d5: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500', out: 'M10 4H6.500A2.500 2.500 0 0 0 4 6.500v11A2.500 2.500 0 0 0 6.500 20H10M15 8l4 4-4 4M19 12H9' };
   const svg = d => { const n = 'http://www.w3.org/2000/svg', s = document.createElementNS(n, 'svg'), p = document.createElementNS(n, 'path'); for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v); p.setAttribute('d', d); s.append(p); return s; };
-  const ERR = { empty: 'Önce API anahtarını yapıştır.', bad_key: 'Bu anahtar kabul edilmedi. Doğru kopyaladığını kontrol et.', offline: 'Claude\'a ulaşılamadı. İnternet bağlantını kontrol et.', rate_limited: 'Çok fazla deneme oldu. Biraz sonra yeniden dene.', busy: 'Claude şu an yoğun. Biraz sonra yeniden dene.', no_credit: 'Hesapta kredi yok. Console\'dan kredi ekle.' };
+  const ERR = { empty: 'Önce API anahtarını yapıştır.', bad_key: 'Bu anahtar kabul edilmedi. Doğru kopyaladığını kontrol et.', offline: '{} sunucusuna ulaşılamadı. İnternet bağlantını kontrol et.', rate_limited: 'Çok fazla deneme oldu. Biraz sonra yeniden dene.', busy: '{} şu an yoğun. Biraz sonra yeniden dene.', no_credit: '{} API hesabında kredi yok.', no_model: 'Bu anahtarla kullanılabilen bir model yok.' };
+  const INFO = { claude: 'Ücretli API. Claude planından ayrı faturalanır.', openai: 'Ücretli API. ChatGPT aboneliğinden ayrı faturalanır.', gemini: 'Ücretsiz katmanı var, kart istemez. Ücretsiz katmanda gönderdiklerini Google ürünlerini geliştirmek için kullanabilir.' };
   let last = '';
   const line = (t, v) => { const d = el('div'); d.append(el('span', t), v instanceof Node ? v : el('b', v)); return d; };
   function card(kind, title, a, status, button) {
@@ -65,47 +66,46 @@
     i.onchange = async () => window.hesapCiz(await host.account.rename(kind, i.value.trim())); return line('Görünen ad', i);
   }
   function accounts(a) {
-    const c = a.claude, d = a.d5, name = c.connected ? c.name || 'Claude' : 'Giriş yap';
-    $('pname').textContent = name; $('psub').textContent = c.connected ? (d.connected ? 'Claude ve D5 Arco bağlı' : 'Claude bağlı') : d.connected ? 'D5 Arco bağlı' : 'Anahtarsız kullanım'; $('pav').textContent = c.connected ? [...name][0].toLocaleUpperCase('tr') : '4';
-    menu(c.connected);
+    const c = a.ai, d = a.d5, name = c.connected ? c.name || c.title : 'Giriş yap';
+    $('pname').textContent = name; $('psub').textContent = c.connected ? c.title + (d.connected ? ' ve D5 Arco bağlı' : ' bağlı') : d.connected ? 'D5 Arco bağlı' : 'Anahtarsız kullanım'; $('pav').textContent = c.connected ? [...name][0].toLocaleUpperCase('tr') : '4';
+    menu(c);
     const key = JSON.stringify([a, now === 'hesap']);
-    if (key === last || $('hs').contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && !c.connected) return;
+    if (key === last || $('hs').contains(document.activeElement) && document.activeElement.type === 'password' && document.activeElement.value) return;
     last = key;
-    const out = (t, f) => btn(t, f, 'hbtn');
-    /* Claude */
-    const msg = el('p', '', 'hmsg'), C = card('claude', 'Claude', c, c.connected ? 'Bağlı' : 'Bağlı değil, anahtarsız kullanım açık', c.connected ? out('Çıkış yap', async () => window.hesapCiz(await host.account.disconnect())) : el('span'));
-    msg.setAttribute('role', 'status');
-    if (c.connected) {
-      const g = el('div', null, 'hd2'), m = el('select'); m.setAttribute('aria-label', 'Claude modeli');
-      for (const x of c.models) { const o = el('option', x.name); o.value = x.id; o.selected = x.id === c.model; m.append(o); }
-      m.onchange = async () => window.hesapCiz(await host.account.model(m.value));
-      g.append(nameLine('claude', c), line('Yanıt modeli', m), line('API anahtarı', '•••• ' + c.hint), line('Anahtarın yeri', c.remembered ? (mac ? 'Anahtar Zinciri ile şifreli' : 'Windows ile şifreli') : 'Yalnızca bellekte, kapanınca silinir'), line('Kullanım ve kredi', btn('Console\'da aç', () => host.account.keys())));
-      C.append(g);
-    } else {
-      const f = el('form', null, 'hform'), n = el('input'), k = el('input'), r = el('div', null, 'r2'), ok = el('button', 'Giriş yap', 'hbtn main2');
-      n.placeholder = 'Görünecek ad'; n.maxLength = 60; n.setAttribute('aria-label', 'Görünecek ad'); k.type = 'password'; k.placeholder = 'API anahtarı'; k.autocomplete = 'off'; k.setAttribute('aria-label', 'API anahtarı');
-      r.append(ok, btn('Anahtar al', () => host.account.keys(), 'hbtn')); f.append(n, k, r);
+    const out = (t, f) => btn(t, f, 'hbtn'), many = ['claude', 'openai', 'gemini'].filter(k => a[k].connected).length > 1;
+    const cards = ['claude', 'openai', 'gemini'].map(kind => {
+      const c = a[kind], on = a.ai.kind === kind, msg = el('p', '', 'hmsg'); msg.setAttribute('role', 'status');
+      if (c.connected) {
+        const h = el('span', null, 'hb'); if (many && !on) h.append(out('Bunu kullan', async () => window.hesapCiz(await host.account.use(kind)))); h.append(out('Çıkış yap', async () => window.hesapCiz(await host.account.disconnect(kind))));
+        const C = card(kind, c.title, c, c.name ? c.title + (on ? ', yanıtları bu veriyor' : ', bağlı') : on ? 'Yanıtları bu veriyor' : 'Bağlı', h), g = el('div', null, 'hd2'), m = el('select'); m.setAttribute('aria-label', c.title + ' modeli');
+        for (const x of c.models) { const o = el('option', x.name); o.value = x.id; o.selected = x.id === c.model; m.append(o); }
+        m.onchange = async () => window.hesapCiz(await host.account.model(kind, m.value));
+        g.append(nameLine(kind, c), line('Yanıt modeli', m), line('API anahtarı', '•••• ' + c.hint), line('Anahtarın yeri', c.remembered ? (mac ? 'Anahtar Zinciri ile şifreli' : 'Windows ile şifreli') : 'Yalnızca bellekte, kapanınca silinir'), line('Anahtar ve kullanım', btn('Sayfasını aç', () => host.account.keys(kind)))); if (on) C.append(g); C.append(msg); return C;
+      }
+      const f = el('form', null, 'hform'), n = el('input'), k = el('input'), r = el('div', null, 'r2'), ok = el('button', 'Bağlan', 'hbtn main2'), go = out('Giriş yap', () => { f.hidden = !f.hidden; if (!f.hidden) k.focus(); }), C = card(kind, c.title, c, INFO[kind], go);
+      f.hidden = true; n.placeholder = 'Görünecek ad, istersen'; n.maxLength = 60; n.setAttribute('aria-label', c.title + ' için görünecek ad'); k.type = 'password'; k.placeholder = c.title + ' API anahtarı'; k.autocomplete = 'off'; k.setAttribute('aria-label', c.title + ' API anahtarı');
+      r.append(ok, btn('Anahtar al', () => host.account.keys(kind), 'hbtn')); f.append(k, n, r);
       f.onsubmit = async e => {
         e.preventDefault(); ok.disabled = true; msg.textContent = 'Anahtar deneniyor…';
-        try { const x = await host.account.connect(k.value, n.value.trim()); if (x.ok) { k.value = ''; k.blur(); ok.blur(); window.hesapCiz(x.account); } else msg.textContent = ERR[x.code] || 'Bağlanılamadı. Yeniden dene.'; } catch { msg.textContent = 'Bağlanılamadı. Yeniden dene.'; }
+        try { const x = await host.account.connect(kind, k.value, n.value.trim()); if (x.ok) { k.value = ''; k.blur(); ok.blur(); window.hesapCiz(x.account); } else msg.textContent = x.code === 'other_key' ? 'Bu bir ' + x.title + ' anahtarı. Onu ' + x.title + ' satırına yapıştır.' : (ERR[x.code] || 'Bağlanılamadı. Yeniden dene.').replace('{}', c.title); } catch { msg.textContent = 'Bağlanılamadı. Yeniden dene.'; }
         ok.disabled = false;
       };
-      C.append(f);
-    }
-    C.append(msg);
+      C.append(f, msg); return C;
+    });
     /* D5 */
     const D = card('d5', 'D5 Arco', d, d.connected ? 'Oturum açık' : 'Oturum açık değil', d.connected ? out('Çıkış yap', async () => window.hesapCiz(await host.d5.logout())) : out('Giriş yap', () => host.d5.open())), g = el('div', null, 'hd2');
     if (d.connected) g.append(nameLine('d5', d), line('Çalışma alanı', btn('D5\'i aç', () => host.d5.open())));
     g.append(line('Oturumun yeri', 'Ayrı tarayıcı bölümü, programdan yalıtılmış'), line('Şifre', 'Yalnızca D5\'in kendi sayfasında yazılır'));
-    D.append(g); $('hs').replaceChildren(C, D); const m = C.querySelector('select'); if (m) window.glassSelect?.(m);
+    D.append(g); $('hs').replaceChildren(...cards, D); for (const m of $('hs').querySelectorAll('select')) window.glassSelect?.(m);
   }
   addEventListener('hesap', e => accounts(e.detail));
   let ver = '';
-  function menu(on) {
+  function menu(c) {
+    const on = c.connected;
     const item = (d, t, f, x) => { const b = btn('', f, ''); b.append(svg(d), el('span', t)); if (x) b.append(el('em', x)); return b; };
     const icon = p => $('tab-' + p).querySelector('path').getAttribute('d');
     $('pmenu').replaceChildren(item(icon('hesap'), 'Hesaplar', () => open('hesap')), item(icon('genel'), 'Genel', () => open('genel')), item(icon('kisayol'), 'Kısayollar', () => open('kisayol')),
-      on ? item(ICON.out, 'Çıkış yap', async () => { $('pmenu').hidden = true; window.hesapCiz(await host.account.disconnect()); }, 'v' + ver) : item(icon('hesap'), 'Giriş yap', () => open('hesap'), 'v' + ver));
+      on ? item(ICON.out, 'Çıkış yap', async () => { $('pmenu').hidden = true; window.hesapCiz(await host.account.disconnect(c.kind)); }, 'v' + ver) : item(icon('hesap'), 'Giriş yap', () => open('hesap'), 'v' + ver));
   }
   $('pcard').onclick = () => { const o = $('pmenu').hidden; $('pmenu').hidden = !o; $('pcard').setAttribute('aria-expanded', o); };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#pmenu,#pcard')) { $('pmenu').hidden = true; $('pcard').setAttribute('aria-expanded', 'false'); } });
@@ -152,7 +152,7 @@
   let sure = 0;
   $('sifir').onclick = e => {
     if (Date.now() - sure > 4000) { sure = Date.now(); e.target.textContent = 'Emin misin?'; setTimeout(() => { e.target.textContent = 'Sıfırla'; }, 4000); return; }
-    sure = 0; Object.assign(A, { ...FIRST, model: A.model, res: A.res, note: A.note, slash: A.slash, enter: A.enter }); apply(true); marks(); save(); dispatchEvent(new Event('ayarsifir')); dispatchEvent(new Event('ayarui')); e.target.textContent = 'Sıfırlandı';
+    sure = 0; Object.assign(A, { ...FIRST, model: A.model, res: A.res, note: A.note, slash: A.slash, dil: A.dil, enter: A.enter }); apply(true); marks(); save(); dispatchEvent(new Event('ayarsifir')); dispatchEvent(new Event('ayarui')); e.target.textContent = 'Sıfırlandı';
   };
 
   /* ---- önbellek ---- */
@@ -189,7 +189,7 @@
 
   /* ---- kısayollar ---- */
   const M = mac ? '⌘' : 'Ctrl';
-  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Ara', () => window.EK.palette()], ['J', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
+  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Ara', () => window.EK.palette()], ['E', 'Kamera ayarı', () => window.SAHNE.open()], ['J', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
   $('ks').replaceChildren(...[...KEYS.map(k => [k[1], M, k[0]]), ['Mesajı gönder', 'Enter'], ['Alt satıra geç', 'Shift', 'Enter'], ['Hazır istekler', '/'], ['Büyük görselde yakınlaş', 'Çift tık'], ['Açık pencereyi kapat', 'Esc']].map(([t, ...k]) => { const r = el('div', null, 'kr'), s = el('span'); s.append(...k.map(x => el('kbd', x))); r.append(el('span', t), s); return r; }));
   addEventListener('keydown', e => { if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey) return; const k = KEYS.find(x => x[0].toLowerCase() === e.key.toLowerCase()); if (!k || document.querySelector('dialog[open]:not(#dz,#da,#dn2)')) return; e.preventDefault(); if (k[0] !== ',' && k[0] !== 'I' && $('dz').open) $('dzx').click(); k[2](); });
 

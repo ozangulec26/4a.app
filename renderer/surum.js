@@ -1,5 +1,9 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
 window.SURUM_NOTU = [
+  'ChatGPT ve Gemini eklendi. Hangisiyle giriş yaparsan adı orada görünür ve yanıtları o verir.',
+  'Zaman ve hava simgeleri: gün doğumu, sabah, gündüz, gün batımı, akşam, gece, yağmur, kar, sis ve ötekiler. Seçtiğin prompta giriyor.',
+  'Kamera: açı, uzaklık, yatay ya da dikey kadraj ve lens. Drone ve kuşbakışı da var.',
+  'Prompt dili Ayarlar, Render sayfasında: İngilizce ya da Türkçe.',
   'Bina bilgisi Türkçe yazılıyor, prompta İngilizce giriyor.',
   'API anahtarı olmadan gündüz, akşam ve doku promptu hazırlanıyor. Bina bilgisini bir kez gir, projede kalır.',
   'Diğer sorular için Claude\'da sor düğmesi: istek kopyalanır, kendi Claude planınla sorarsın.',

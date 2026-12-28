@@ -16,6 +16,9 @@ Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bi
 
 ## Hızlı kullanım
 
+- **Sahne simgeleri:** yazma çubuğunun üstünden zaman ve hava seçilir, seçim prompta girer.
+- **Kamera:** açı, uzaklık, kadraj ve lens. Karşıdan, köşeden, alçaktan, drone, kuşbakışı.
+- **Prompt dili:** varsayılan İngilizce, Ayarlar, Render sayfasından Türkçe yapılabilir.
 - **API anahtarı olmadan:** gündüz, akşam ve doku promptları programın içindeki denenmiş metinlerden hazırlanır. Kat, malzeme ve araba bilgisini bir kez girersin. Diğer sorular için **Claude'da sor** düğmesi isteği kopyalar ve claude.ai'yi açar.
 - **Ara (⌘K / Ctrl K):** proje, eski prompt, görsel ve ayar tek kutudan bulunur. Eski bir promptun üstünde Enter onu kopyalar.
 - **Değişenler:** yeni promptun bir öncekinden farkı renkli görünür.
@@ -48,7 +51,7 @@ D5 Arco, D5'in yapay zekâ tasarım aracıdır ve bu programda render motoru ola
 - **Projeler:** ad, çevre, konum, iş adımı ve sohbet geçmişi
 - **Görseller:** sürükle bırak, kopyala yapıştır, büyütme, indirme
 - **Karşılaştırma:** referans ile çıktı arasında kaydırıcı
-- **Claude sohbeti:** kendi API anahtarınla, görselleri okuyarak. Anahtar yoksa gündüz, akşam ve doku promptları yine programın içinde hazırlanır
+- **Sohbet:** Claude, ChatGPT ya da Gemini ile, kendi API anahtarınla ve görselleri okuyarak. Gemini API'sinin kart istemeyen ücretsiz bir katmanı var. Anahtar yoksa gündüz, akşam ve doku promptları yine programın içinde hazırlanır
 - **Ayarlar:** hesaplar, görünüm, yazı tipleri, cam ve hareket, render varsayılanları, önbellek dökümü, yedek alma, kısayollar ve güncelleme tek pencerede
 - **Hesaplar:** sol alttaki hesap düğmesinden Claude ve D5 Arco için giriş ve çıkış
 - **Görünüm:** sekiz canlı zemin (Aurora dahil), on renk takımı, ışığı kıran cam yüzeyler ve hareket bulanıklığı

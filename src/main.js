@@ -4,13 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { Store } = require('./store');
-const { listModels, streamMessage } = require('./claude');
+const { AI, owner } = require('./ai');
 const { Updater } = require('./updater');
 const storage = require('./storage');
 
 const ROOT = path.join(__dirname, '..', 'renderer');
 const D5_URL = 'https://myspace.d5render.com/login';
-const KEYS_URL = 'https://platform.claude.com/settings/keys';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png' };
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'";
 
@@ -31,29 +30,32 @@ const running = new Map();
 const fetchNet = (url, opt) => net.fetch(url, opt);
 
 /* ---- API anahtarı: işletim sisteminin anahtar kasasıyla şifrelenir, arayüze asla gönderilmez ---- */
-let memoryKey = '';
-function readKey() {
-  if (memoryKey) return memoryKey;
-  const enc = config.get('claude')?.key;
+const memory = {};
+function readKey(kind) {
+  if (memory[kind]) return memory[kind];
+  const enc = config.get(kind)?.key;
   if (!enc || !safeStorage.isEncryptionAvailable()) return '';
-  try { return (memoryKey = safeStorage.decryptString(Buffer.from(enc, 'base64'))); } catch { return ''; }
+  try { return (memory[kind] = safeStorage.decryptString(Buffer.from(enc, 'base64'))); } catch { return ''; }
 }
-function writeKey(key) {
-  memoryKey = key;
-  const cur = { ...config.get('claude') };
+function writeKey(kind, key) {
+  memory[kind] = key;
+  const cur = { ...config.get(kind) };
   if (key && safeStorage.isEncryptionAvailable()) cur.key = safeStorage.encryptString(key).toString('base64');
   else delete cur.key;
   cur.hint = key ? key.slice(-4) : '';
-  config.set('claude', cur);
+  config.set(kind, cur);
 }
 const account = () => {
-  const c = config.get('claude') || {};
-  const key = readKey();
-  const d = config.get('d5') || {};
-  return {
-    claude: { connected: !!key, name: c.name || '', hint: key ? c.hint : '', model: c.model || '', models: c.models || [], remembered: !!c.key },
-    d5: { connected: !!d.connected, name: d.name || '' },
-  };
+  const out = {}, d = config.get('d5') || {};
+  for (const kind of Object.keys(AI)) {
+    const c = config.get(kind) || {}, key = readKey(kind);
+    out[kind] = { kind, title: AI[kind].title, connected: !!key, name: c.name || '', hint: key ? c.hint : '', model: c.model || '', models: c.models || [], remembered: !!c.key };
+  }
+  /* yanıtları veren: en son giriş yapılan ya da kullanıcının seçtiği */
+  const want = config.get('ai'), on = out[want]?.connected ? want : Object.keys(AI).find(k => out[k].connected);
+  out.ai = on ? out[on] : { kind: '', title: '', connected: false, name: '', models: [] };
+  out.d5 = { connected: !!d.connected, name: d.name || '' };
+  return out;
 };
 const tell = () => win?.webContents.send('account:change', account());
 
@@ -193,31 +195,35 @@ function wire() {
     return true;
   });
   handle('account:get', account);
-  handle('account:connect', async (key, name) => {
+  const known = k => (Object.hasOwn(AI, k) ? k : null);
+  handle('account:connect', async (kind, key, name) => {
     key = String(key || '').trim();
+    if (!known(kind)) return { ok: false, code: 'failed' };
     if (!key) return { ok: false, code: 'empty' };
-    const r = await listModels(fetchNet, key);
+    const who = owner(key); if (who && who !== kind) return { ok: false, code: 'other_key', title: AI[who].title };
+    const r = await AI[kind].listModels(fetchNet, key);
     if (!r.ok) return r;
-    writeKey(key);
-    const c = config.get('claude');
-    const model = r.models.some(m => m.id === c.model) ? c.model : (r.models.find(m => /sonnet/.test(m.id)) || r.models[0])?.id || '';
-    config.set('claude', { ...c, models: r.models, model, name: String(name || '').slice(0, 60) });
+    if (!r.models.length) return { ok: false, code: 'no_model' };
+    writeKey(kind, key);
+    const c = config.get(kind), model = r.models.some(m => m.id === c.model) ? c.model : AI[kind].choose(r.models).id;
+    config.set(kind, { ...c, models: r.models, model, name: String(name || '').slice(0, 60) }); config.set('ai', kind);
     return { ok: true, account: account() };
   });
-  handle('account:model', id => { const c = config.get('claude') || {}; if ((c.models || []).some(m => m.id === id)) config.set('claude', { ...c, model: id }); return account(); });
-  handle('account:disconnect', () => { memoryKey = ''; config.set('claude', {}); return account(); });
-  handle('account:rename', (kind, name) => { if (kind === 'claude' || kind === 'd5') config.set(kind, { ...config.get(kind), name: String(name).slice(0, 60) }); return account(); });
-  handle('account:keys', () => openExternal(KEYS_URL));
+  handle('account:use', kind => { if (known(kind) && readKey(kind)) config.set('ai', kind); return account(); });
+  handle('account:model', (kind, id) => { const c = known(kind) && config.get(kind); if (c && (c.models || []).some(m => m.id === id)) config.set(kind, { ...c, model: id }); return account(); });
+  handle('account:disconnect', kind => { if (known(kind)) { memory[kind] = ''; config.set(kind, {}); } return account(); });
+  handle('account:rename', (kind, name) => { if (known(kind) || kind === 'd5') config.set(kind, { ...config.get(kind), name: String(name).slice(0, 60) }); return account(); });
+  handle('account:keys', kind => { if (known(kind)) openExternal(AI[kind].keys); });
   handle('app:version', () => app.getVersion());
   handle('d5:open', openD5);
   handle('d5:logout', async () => { d5?.close(); await session.fromPartition('persist:d5').clearStorageData(); config.set('d5', {}); return account(); });
   handle('claude:send', async (id, body) => {
-    const key = readKey();
+    const ai = account().ai, key = ai.kind && readKey(ai.kind);
     if (!key) return { ok: false, code: 'no_key' };
     const ctl = new AbortController();
     running.set(id, ctl);
     try {
-      return await streamMessage(fetchNet, key, { ...body, model: account().claude.model }, ctl.signal, text => win?.webContents.send('claude:text', id, text));
+      return await AI[ai.kind].streamMessage(fetchNet, key, { ...body, model: ai.model }, ctl.signal, text => win?.webContents.send('claude:text', id, text));
     } finally { running.delete(id); }
   });
   handle('claude:abort', id => running.get(id)?.abort());
