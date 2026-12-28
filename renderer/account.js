@@ -51,13 +51,13 @@
     const D = $('da'); if (!D.open || D.classList.contains('out')) return;
     $('acc').setAttribute('aria-expanded', 'false');
     const end = () => { D.classList.remove('out'); D.close(); };
-    if (still) end(); else { D.classList.add('out'); setTimeout(end, 230); }
+    if (still) end(); else { D.classList.add('out'); setTimeout(end, 170); }
   }
   $('acc').onclick = async () => {
     if ($('da').open) return shut();
     say(''); $('akey').value = ''; $('aform').hidden = true;
     for (const k of ['clnm', 'd5nm']) delete $(k).dataset.full;
-    draw(await host.account.get()); $('da').show(); $('acc').focus({ preventScroll: true }); $('acc').setAttribute('aria-expanded', 'true');
+    draw(await host.account.get()); dispatchEvent(new Event('sakin')); $('da').show(); $('acc').focus({ preventScroll: true }); $('acc').setAttribute('aria-expanded', 'true');
   };
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#da,#acc,.gpop')) shut(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.gpop')) shut(); });
