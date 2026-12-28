@@ -83,7 +83,7 @@
   $('upd').onclick = () => { $('upd').disabled = true; $('upd').textContent = 'Kuruluyor…'; host.update.apply(); };
   editable($('clnm'), 'claude'); editable($('d5nm'), 'd5');
   /* sağ alt: sürüm ve kısa notları */
-  host.version().then(v => { $('ver').textContent = 'Sürüm ' + v; $('dn2h').textContent = 'Sürüm ' + v; });
+  host.version().then(v => { const k = document.createElement('i'); k.textContent = 'Sürüm '; $('ver').replaceChildren(k, v); $('dn2h').textContent = 'Sürüm ' + v; });
   $('dn2l').replaceChildren(...(window.SURUM_NOTU || []).map(t => { const l = document.createElement('li'); l.textContent = t; return l; }));
   const notes = on => { if (on === $('dn2').open) return; if (on) { dispatchEvent(new Event('sakin')); $('dn2').show(); } else $('dn2').close(); $('ver').setAttribute('aria-expanded', on); };
   $('ver').onclick = () => notes(!$('dn2').open);
