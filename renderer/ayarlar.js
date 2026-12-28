@@ -66,14 +66,14 @@
   }
   function accounts(a) {
     const c = a.claude, d = a.d5, name = c.connected ? c.name || 'Claude' : 'Giriş yap';
-    $('pname').textContent = name; $('psub').textContent = c.connected ? (d.connected ? 'Claude ve D5 Arco bağlı' : 'Claude bağlı') : d.connected ? 'D5 Arco bağlı' : 'Demo modu'; $('pav').textContent = c.connected ? [...name][0].toLocaleUpperCase('tr') : '4';
+    $('pname').textContent = name; $('psub').textContent = c.connected ? (d.connected ? 'Claude ve D5 Arco bağlı' : 'Claude bağlı') : d.connected ? 'D5 Arco bağlı' : 'Anahtarsız kullanım'; $('pav').textContent = c.connected ? [...name][0].toLocaleUpperCase('tr') : '4';
     menu(c.connected);
     const key = JSON.stringify([a, now === 'hesap']);
     if (key === last || $('hs').contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && !c.connected) return;
     last = key;
     const out = (t, f) => btn(t, f, 'hbtn');
     /* Claude */
-    const msg = el('p', '', 'hmsg'), C = card('claude', 'Claude', c, c.connected ? 'Bağlı' : 'Bağlı değil, demo yanıtları gösteriliyor', c.connected ? out('Çıkış yap', async () => window.hesapCiz(await host.account.disconnect())) : el('span'));
+    const msg = el('p', '', 'hmsg'), C = card('claude', 'Claude', c, c.connected ? 'Bağlı' : 'Bağlı değil, anahtarsız kullanım açık', c.connected ? out('Çıkış yap', async () => window.hesapCiz(await host.account.disconnect())) : el('span'));
     msg.setAttribute('role', 'status');
     if (c.connected) {
       const g = el('div', null, 'hd2'), m = el('select'); m.setAttribute('aria-label', 'Claude modeli');

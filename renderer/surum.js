@@ -1,5 +1,7 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
 window.SURUM_NOTU = [
+  'API anahtarı olmadan gündüz, akşam ve doku promptu hazırlanıyor. Bina bilgisini bir kez gir, projede kalır.',
+  'Diğer sorular için Claude\'da sor düğmesi: istek kopyalanır, kendi Claude planınla sorarsın.',
   'Ara (⌘K): proje, eski prompt, görsel ve ayar tek kutudan bulunuyor. Eski promptun üstünde Enter kopyalar.',
   'Değişenler: yeni promptun bir öncekinden farkı renkli görünüyor.',
   'Yazma alanında / ile hazır istekler. Kendi isteklerini Ayarlar, Render sayfasından ekle.',

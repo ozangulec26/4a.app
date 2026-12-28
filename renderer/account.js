@@ -40,7 +40,7 @@
     const c = a.claude, d = a.d5;
     $('acc').classList.toggle('on', c.connected); $('acl').hidden = c.connected; $('acn').hidden = !c.connected; if (c.connected) name($('acn'), c.name || 'Claude');
     $('acc').setAttribute('aria-label', c.connected ? `Hesaplar, ${c.name || 'Claude'}` : 'Giriş yap');
-    row('cl', c.connected, c.name || 'Claude', c.connected ? `Claude, anahtar …${c.hint}` : 'Demo modu');
+    row('cl', c.connected, c.name || 'Claude', c.connected ? `Claude, anahtar …${c.hint}` : 'Anahtarsız');
     row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : 'Bağlı değil');
     if (c.connected) $('aform').hidden = true;
     $('amod').hidden = !c.connected || !c.models.length;

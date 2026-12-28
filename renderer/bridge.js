@@ -52,7 +52,7 @@
   const waiting = new Map();
   host.claude.onText((id, text) => waiting.get(id)?.({ text }));
 
-  const DEMO = 'Demo modundayım, bu hazır bir yanıt. Claude API anahtarı girilmediği için mesajını ve görsellerini okumadım.\n\nGerçek yanıtlar için sol alttaki Giriş yap düğmesine bas ve API anahtarını gir. Proje açma, görsel ekleme, karşılaştırma ve arka plan ayarları anahtarsız da çalışır.';
+  const DEMO = 'Anahtarsız kullanımdasın. Gündüz, akşam ve doku promptlarını burada hazırlayabilirim, diğer sorular için kendi Claude planını ya da API anahtarını kullan.';
   async function demo(opt) {
     let t = '';
     for (const w of DEMO.split(/(?<=\s)/)) {

@@ -13,8 +13,11 @@
     ['kontrol', 'Sonucu referansla karşılaştır. Kat, pencere, korkuluk, malzeme ve araba farklarını yaz'],
     ['arabalar', 'Görseldeki arabaları marka, model, renk ve yerleriyle yaz'],
     ['değiştir', 'Son promptta yalnızca şunu değiştir: '],
+    ['bina', 'Bina bilgisini aç'],
     ['bitti', 'Tamam, bitti'],
   ];
+
+  const BINA = READY.find(x => x[0] === 'bina');
 
   /* ---- prompt geçmişi: bütün projelerdeki kod blokları ---- */
   async function prompts() {
@@ -72,7 +75,7 @@
   let sl = null, si = 0, so = [];
   const slShut = () => { sl?.remove(); sl = null; };
   const slMark = i => { si = (i + so.length) % so.length; [...sl.children].forEach((x, n) => x.setAttribute('aria-selected', n === si)); };
-  const slRun = i => { const x = so[i]; slShut(); if (x) RS.type(x[1]); };
+  const slRun = i => { const x = so[i]; slShut(); if (!x) return; if (x === BINA) { RS.type(''); RS.pid ? building(RS.pid) : RS.note('Önce proje aç.'); } else RS.type(x[1]); };
   /* Ayarlar, Render: kullanıcının kendi istekleri, her satır "ad: istek" */
   const mine = () => String(window.AYAR?.slash || '').split('\n').map(l => /^\s*\/?([^:]{1,24}):\s*(.+)$/.exec(l)).filter(Boolean).map(m => [m[1].trim(), m[2].trim()]);
   function slash() {
@@ -133,7 +136,43 @@
     };
   }
 
-  window.EK = { palette, log };
+  /* ---- API anahtarı olmadan: denenmiş prompt metinleri programın içinde doldurulur ---- */
+  const block = n => { const t = RS.SKILL, i = t.indexOf('\n## ' + n + '.'), a = t.indexOf('```\n', i); return i < 0 || a < 0 ? '' : t.slice(a + 4, t.indexOf('\n```', a)); };
+  function dayPrompt(b) {
+    const cars = String(b.c || '').split('\n').map(x => x.trim()).filter(Boolean); let t = block(1);
+    t = t.replace('[FLOORS]', () => b.f).replace('[MATERIALS, COLORS AND WHERE EACH ONE IS]', () => b.m.replace(/\s*\n\s*/g, ', '));
+    if (cars.length) t = t.replace('[CAR LIST: MODEL, COLOR AND POSITION OF EACH ONE]', () => cars.join('; ')).replace('[NUMBER]', cars.length).replace('exactly 1 cars, each', 'exactly 1 car,');
+    else t = t.replace(/CARS:\n[\s\S]*?\n\n/, '').replace('AVOID: ', 'AVOID: cars, ');
+    if (b.k) t = t.replace(/straight-on frontal view, building centered in the frame, human eye level \(1\.65 m\), 35mm lens, perfectly vertical lines, no distortion\./, 'keep the original camera position and the same corner view, building centered in the frame, 35mm lens, perfectly vertical lines, no distortion.');
+    return t;
+  }
+  const post = (to, text, act) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, act, at: Date.now() });
+  const fenced = (a, t, z) => a + '\n\n```\n' + t + '\n```' + (z ? '\n\n' + z : '');
+  const giveDay = (to, b) => post(to, fenced('Gündüz promptu hazır. Bina bilgisini senin yazdığın gibi yerleştirdim, görsele bakmadım.', dayPrompt(b)), 'bina');
+  function building(to) {
+    const p = RS.P.find(x => x.id === to), b = p?.bina || {}; $('fn').hidden = true; $('fb').hidden = false; $('b_f').value = b.f || ''; $('b_m').value = b.m || ''; $('b_c').value = b.c || ''; $('b_k').checked = !!b.k;
+    $('b_x').onclick = () => $('dn').close();
+    $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await giveDay(to, v); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
+    $('dn').showModal();
+  }
+  async function keyless(text, to) {
+    if (!window.studyo || (await window.studyo.account.get()).claude.connected) return false;
+    const t = low(text), p = RS.P.find(x => x.id === to), change = /degistir|duzelt|yerine|karsilastir|fark/.test(t);
+    if (!change && /aksam|gece/.test(t)) await post(to, fenced('Akşam promptu. SketchUp görseline değil, biten gündüz sonucuna uygula.', block(2), 'Binada tuğla, cam korkuluk ya da balkon yoksa o sözcükleri çıkar.'));
+    else if (!change && /doku|kalite|iyilestir/.test(t)) await post(to, fenced('Doku iyileştirme promptu.', block(3).replace('2K resolution', () => (RS.res === '4K' ? '4K' : '2K') + ' resolution'), 'IMPROVE ONLY listesinde bu binada olmayan malzeme varsa sil.'));
+    else if (!change && /gunduz|sabah/.test(t)) { if (p?.bina?.f && p.bina.m) await giveDay(to, p.bina); else building(to); }
+    else await post(to, 'Bunu anahtarsız yanıtlayamam. Kendi Claude planınla sorabilirsin: düğmeye basınca soru, proje bilgisi ve prompt kuralları kopyalanır, Claude tarayıcıda açılır. Oraya yapıştır ve görseli ekle.\n\nGündüz, akşam ve doku promptlarını ise burada anahtarsız hazırlıyorum.', 'claude');
+    return true;
+  }
+  /* yanıtın altındaki düğme */
+  function acts(L) {
+    RS_msgs().forEach((m, i) => { const d = L.children[i]; if (!m.act || !d) return; const b = el('button', 'mb', m.act === 'bina' ? 'Bina bilgisini değiştir' : "Claude'da sor"); b.type = 'button';
+      b.onclick = m.act === 'bina' ? () => building(RS.pid) : async () => { const q = RS.msgs.slice(0, i).reverse().find(x => x.role === 'user')?.text || ''; try { await navigator.clipboard.writeText(`Mimari render hazırlıyorum. Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Görseli ekliyorum, önce ona bak. Prompt verirsen aşağıdaki kurallara göre İngilizce, tek kod bloğunda ver. Açıklaman Türkçe ve kısa olsun.\n\nİSTEĞİM:\n${q}\n\nKURALLAR:\n${RS.SKILL}`); } catch { return RS.note('Kopyalanamadı.'); } RS.note('Kopyalandı. Claude açılınca yapıştır.'); window.open('https://claude.ai/new'); };
+      d.append(b); });
+  }
+  const RS_msgs = () => window.RS?.msgs || [];
+
+  window.EK = { palette, keyless, log: L => { acts(L); log(L); } };
   $('ara').onclick = e => { e.stopPropagation(); palette(); }; $('ara').title = 'Ara (' + M + 'K)';
   $('msg').addEventListener('input', slash); $('msg').addEventListener('blur', slShut); addEventListener('resize', slShut);
   $('msg').addEventListener('keydown', e => { if (!sl) return; const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) slMark(si + d); else if (e.key === 'Enter' || e.key === 'Tab') slRun(si); else if (e.key === 'Escape') slShut(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
