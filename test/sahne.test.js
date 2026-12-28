@@ -11,7 +11,7 @@ test('her zaman, hava, açı ve dil birleşimi eksiksiz prompt verir', () => {
     if (night && a) assert.doesNotMatch(p, /Keep the same camera position|Kamera konumunu, kadrajı/, k);
   }
 });
-test('seçim yoksa denenmiş gündüz metni değişmez', () => { const p = load('en').build('gunduz', B, {}, 0, '2K'); assert.match(p, /Around 4:30 pm/); assert.match(p, /straight-on frontal view/); assert.doesNotMatch(p, /WEATHER/); });
+test('seçim yoksa ikindi ışığı ve görseldeki kamera kalır', () => { const p = load('en').build('gunduz', B, {}, 0, '2K'); assert.match(p, /Around 4:30 pm/); assert.match(p, /same camera position and viewing direction as in the input image/); assert.doesNotMatch(p, /WEATHER/); });
 test('dikey kadraj ve çözünürlük doku promptuna girer', () => { const S = load('en'); assert.match(S.build('doku', null, { o: 'dikey' }, 0, '4K'), /9:16 vertical portrait image, 4K resolution/); assert.match(S.build('doku', null, { o: 'kare' }, 1, '2K'), /1:1 kare görsel/); });
 test('komutlar okunur, kalan istek ayrılır', () => {
   const p = load('en').parse;

@@ -19,3 +19,12 @@ test('her prompt bütün saatlerle, dönüşümlü mevsim ve havayla kurulur', (
   rows.forEach((r, i) => time.forEach((t, j) => { const L = (i + j) % 2, s = { t, m: sea[(i + j) % 5], w: air[(i * 3 + j) % 7] }, x = S.build(t === 'aksam' || t === 'gece' ? 'dogrudan' : 'gunduz', { f: '5', m: 'cream', c: '' }, s, L, '2K', { lib: r }), k = r.id + JSON.stringify(s) + L, l = r[L ? 'tr' : 'en'];
     for (const y of [l.cevre, l.detay, l.uslup, l.kacin]) assert.ok(x.includes(y), k); assert.doesNotMatch(x, /undefined|\[[A-Z]|grey background and the generic/, k); assert.equal(/SEASON:|MEVSİM:/.test(x), !!s.m, k); assert.equal(/WEATHER:|HAVA:/.test(x), !!s.w, k); assert.equal((x.match(/(ENVIRONMENT|ÇEVRE|DETAILS|AYRINTI|STYLE|ÜSLUP|CAMERA|KAMERA):\n/g) || []).length, 4, k); assert.doesNotMatch(x, /Cinematic but|Sinematik ama gerçekçi renkler, geniş/, k); }));
 });
+test('akşam ve gece güneş gölgesi kalmaz, çevre ve cam her promptta tarif edilir', () => {
+  const S = require('./sahne-yukle').load(), b = { f: '5', m: 'cream', c: '' };
+  for (const L of [0, 1]) for (const t of ['aksam', 'gece', 'gunduz']) for (const job of t === 'gunduz' ? ['gunduz'] : ['aksam', 'dogrudan']) for (const w of [undefined, 'islak', 'bulut']) {
+    const x = S.build(job, b, { t, w }, L, '2K', {}), k = [L, t, job, w].join(), one = h => assert.equal(x.split('\n').filter(l => l === h).length, 1, k + h);
+    for (const h of L ? ['GÖLGELER:', 'CAM VE PARILTI:', 'RENK TONLAMASI:', 'DURUM:'] : ['SHADOWS:', 'GLASS AND HIGHLIGHTS:', 'COLOR GRADING:', 'CONDITION:']) one(h);
+    if (job !== 'aksam') one(L ? 'ÇEVRE GERÇEKLİĞİ:' : 'REAL SURROUNDINGS:'); assert.equal(/sun is below the horizon|Güneş ufkun altında/.test(x), t !== 'gunduz', k); assert.equal(/moon is only|Ay yalnızca/.test(x), t !== 'gunduz' && w !== 'bulut', k); assert.doesNotMatch(x, /\[N\]|undefined/, k);
+  }
+  const old = S.build('gunduz', b, {}, 0, '2K', { old: true }); assert.doesNotMatch(old, /newly completed|aged facade/);
+});

@@ -1,6 +1,10 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.22';
+window.SURUM = '1.0.23';
 window.SURUM_NOTU = [
+  'Prompt hazırlamadan önce binanın konumunu soruyor. Çevreyi görseldeki yerleşime ve o konuma göre yazıyor.',
+  'Ham SketchUp görselini etiketi yanlış olsa da tanıyor, zemini ve boş kütleleri olduğu gibi bırakmıyor.',
+  'Bütün promptlarda gerçek cam yansıması, süzülen ışık, doğal renk tonu ve yeni bina görünümü var. Akşam ve gece güneş gölgesi kalmıyor.',
+  'Kamera seçmezsen görseldeki açı aynen korunuyor.',
   'Prompt kütüphanesi: 1248 ayrıntılı prompt. Claude görseldeki yapıya ve çevreye uygun olanı kendi seçiyor, her saat, mevsim ve havayla çalışıyor.',
   'Yazma alanındaki kitap simgesiyle kütüphaneyi aç, ara, oku ve istediğini kullan. /p0259 gibi numarayla da çağırabilirsin.',
   'Simgeler artık komut yazıyor: /akşam /ilkbahar prompt oluştur. Seçtiğin zaman, mevsim ve hava prompta kesin giriyor.',

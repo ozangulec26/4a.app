@@ -155,12 +155,27 @@
     const f = flat(s); let out = '', at = 0; for (const m of f.matchAll(RX)) { out += s.slice(at, m.index) + MAP[m[0].replace(/\s+/g, ' ')]; at = m.index + m[0].length; } return (out + s.slice(at)).replace(/(^|[,;\n]\s*)(on the (?:ground floor|upper floors|left|right)) ([^,;\n]+)/g, '$1$3 $2');
   }
   const building_en = b => ({ f: english(b.f, true), m: english(b.m), c: english(b.c), k: b.k });
-  const post = (to, text, act, sc, p) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, at: Date.now(), ...(act ? { act } : {}), ...(sc && Object.keys(sc).length ? { sc } : {}), ...(p ? { p } : {}) });
+  const post = (to, text, act, sc, p, cmd) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, at: Date.now(), ...(act ? { act } : {}), ...(sc && Object.keys(sc).length ? { sc } : {}), ...(p ? { p } : {}), ...(cmd ? { cmd } : {}) });
   const fenced = (a, t, z) => a + '\n\n```\n' + t + '\n```' + (z ? '\n\n' + z : '');
   const plan = (b, L) => L ? b : building_en(b);
   const night = s => s.t === 'aksam' || s.t === 'gece', cap = x => x.replace(/^./, c => c.toLocaleUpperCase('tr'));
-  /* bitmiş gündüz sonucu: seçili görsel, o değilse en yeni render */
-  const done = () => { const ok = i => i && ['arco', 'gemini', 'diger'].includes(i.kind); return ok(RS.cur) ? RS.cur : [...RS.imgs].reverse().find(ok); };
+  /* ham model mi, fotoğraf mı? Alt yarıdaki dümdüz yüzeyler ve SketchUp yeşili ele verir. Etikete güvenilmez */
+  const hams = new Map(), raw = i => !!i && (hams.get(i.id) ?? i.ham ?? i.kind === 'referans');
+  async function isModel(src) {
+    const m = new Image(); m.src = src; await m.decode(); const W = 480, H = 270, c = el('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, W, H); const d = x.getImageData(0, H / 2, W, H / 2).data, h = d.length / 4 / W; let f = 0, n = 0, g = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 90 && d[i + 1] > d[i] * 1.35 && d[i + 1] > d[i + 2] * 1.6) g++;
+    for (let y = 0; y + 8 <= h; y += 8) for (let q = 0; q + 8 <= W; q += 8) { let s = 0, k = 0; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const o = ((y + j) * W + q + i) * 4, v = (d[o] + d[o + 1] + d[o + 2]) / 3; s += v; k += v * v; } n++; if (s / 64 > 40 && Math.sqrt(Math.max(0, k / 64 - (s / 64) ** 2)) < 1.5) f++; }
+    return f / n > .07 || g / (d.length / 4) > .06;
+  }
+  async function judge(to, on) {
+    for (const i of RS.imgs) { if (hams.has(i.id)) continue; if (typeof i.ham === 'boolean') { hams.set(i.id, i.ham); continue; } if (i.kind === 'referans' || i.kind === 'aksam') continue;
+      let h = await isModel(RS.src(i)).catch(() => null); if (h === null) continue;
+      if (h && on) { const a = await RS.ask(to, 'Mimari görsel ayıran bir yardımcısın.', 'Ekli görsel ham bir SketchUp ya da 3D model ekranı mı (düz renkli zemin, dokusuz yüzey), yoksa fotogerçekçi bir render ya da fotoğraf mı? Yalnızca HAM ya da FOTO yaz.', [i], 'Görselin türüne bakıyor'); if (a && /FOTO/i.test(a) && !/HAM/i.test(a)) h = false; }
+      hams.set(i.id, h); RS.db.doc('projects/' + to + '/images/' + i.id).update({ ham: h }).catch(console.error); }
+  }
+  const model = () => raw(RS.cur) ? RS.cur : [...RS.imgs].reverse().find(raw) || RS.ref;
+  /* bitmiş gündüz sonucu: seçili görsel, o değilse en yeni render. Ham model seçiliyse ondan başlanır */
+  const done = () => { if (raw(RS.cur)) return null; const ok = i => i && ['arco', 'gemini', 'diger'].includes(i.kind) && !raw(i); return ok(RS.cur) ? RS.cur : [...RS.imgs].reverse().find(ok); };
   const jobOf = s => (night(s) ? (done() ? 'aksam' : 'dogrudan') : 'gunduz');
   const spot = p => { const w = window.SAHNE.place(p?.loc), L = window.SAHNE.lang(); return { text: w.text, env: L ? p?.env : english(p?.env) }; };
 
@@ -203,15 +218,31 @@
     q.oninput = () => { max = 40; L.scrollTop = 0; draw(); }; w.onpointerdown = e => { if (e.target === w) close(); }; k.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); k.classList.contains('dt') ? list() : close(); } const l = [...L.querySelectorAll('.ki')], i = l.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && !k.classList.contains('dt')) { e.preventDefault(); const n = i + d; n < 0 ? q.focus() : l[Math.min(n, l.length - 1)]?.focus(); } };
     document.body.append(w); list(); if (matchMedia('(pointer:fine)').matches) q.focus();
   }
+  /* çevre: görseldeki yol, çim, boş kütle ve köşeleri yer yer okuyup o konuma uygun gerçek bir çevre yazar. Sonuç projede durur */
+  const WHEN = /\b(sunny|sunlit|sunlight|sunrise|sunset|morning|evening|dusk|dawn|night|spring|summer|autumn|winter|snow\w*|rain\w*|fog\w*|blossom\w*|overcast|wet)\b|(?<!\p{L})(güneş\p{L}*|gün batımı|gün doğumu|sabah\p{L}*|akşam\p{L}*|gece\p{L}*|ilkbahar\p{L}*|yazın|sonbahar\p{L}*|kışın|karlı|yağmur\p{L}*|sisli|ıslak)(?!\p{L})/iu;
+  async function around(to, img, p, w, no, L, more) {
+    const key = [img?.id, w.text, w.env, more.p || 0, L].join('|'); if (p?.cevre?.k === key) return p.cevre.t; if (!more.on || !img) return '';
+    const base = w.lib?.[L ? 'tr' : 'en']?.cevre || '', a = await RS.ask(to, 'Mimari görselleştirmede çevre tasarlayan bir uzmansın. Görselde gerçekten gördüğün yerleşime uyarsın.', `Ekli görsel 3D modelden alındı. Ana binanın ÇEVRESİNDEKİ her şey yer tutucu: düz çim, düz yol, boş kütleler, kopya ağaçlar, boş ufuk. Bir görsel üretme modeline verilecek ÇEVRE paragrafını yaz.
+Yer: ${w.text || 'belirtilmedi'}. Kullanıcının çevre notu: ${w.env || 'yok'}.${base ? '\nTemel alınacak karakter: ' + base : ''}
+Kurallar:
+- Görseli bölge bölge gez: ön plan, sol, sağ, binanın arkası, ufuk. Her bölgede gördüğün yer tutucunun yerine ne geleceğini konumuyla yaz (örneğin sol kenardaki boş kütle, sağdaki kavşak). Yol, kaldırım ve köşe hatları aynı kalır.
+- Yer belliyse o semtte olağan olan yapı yüksekliğini, cephe ve çatı tipini, kaldırım kaplamasını, sokak ağacı türlerini ve direkleri kullan. Emin olmadığın bir şeyi o yere özgüymüş gibi yazma. Tanınan yapı, dükkân adı, tabela ve yazı ekleme.
+- Somut ol: malzeme, ölçü, sayı ve uzaklık ver. "Güzel", "modern", "canlı" gibi boş sözcük kullanma.
+- Ana binayı ve arabaları anlatma. İnsan ekleme. Saat, ışık, mevsim, hava ve ıslaklık yazma.
+- ${L ? 'Türkçe' : 'İngilizce'}, tek paragraf, 110-170 sözcük. Yalnızca paragrafı yaz.`, [img], w.text || w.env ? 'Çevreyi görsele ve konuma göre yazıyor' : 'Çevreyi görsele göre yazıyor');
+    const t = String(a || '').replace(/```\w*/g, '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?]) /).filter(x => !WHEN.test(x)).join(' '); if (t.length < 280 || t.length > 2200) return '';
+    RS.db.doc('projects/' + to).update({ cevre: { k: key, t } }).catch(console.error); return t;
+  }
   async function give(to, job, sc, b, more = {}) {
-    const S = window.SAHNE, L = S.lang(), p = RS.P.find(x => x.id === to), n = S.names(sc), use = job === 'aksam' || job === 'doku' ? done() : RS.ref, w = spot({ ...p, ...(more.loc ? { loc: more.loc } : {}) }), no = job === 'gunduz' || job === 'dogrudan' ? more.p || match(b, p) : 0; if (no) w.lib = await entry(no).catch(e => { console.error(e); return null; });
+    const S = window.SAHNE, L = S.lang(), p = RS.P.find(x => x.id === to), n = S.names(sc), use = job === 'aksam' || job === 'doku' ? done() : model(), w = spot({ ...p, ...(more.loc ? { loc: more.loc } : {}) }), no = job === 'gunduz' || job === 'dogrudan' ? more.p || match(b, p) : 0; if (no) w.lib = await entry(no).catch(e => { console.error(e); return null; });
+    w.old = ['tarihi', 'ahsap'].includes(w.lib?.tip || (b || p?.bina)?.tip); if (job === 'gunduz' || job === 'dogrudan') w.cevre = await around(to, use, p, w, no, L, more);
     let text = S.build(job, b && plan(b, L), sc, L, RS.res, w), extra = '';
     if (more.rest && RS.ai && more.on) {
       const a = await RS.ask(to, 'Mimari render promptu düzenleyen bir yardımcısın. Yalnızca istenen düzeltmeyi yap.', 'HAZIR PROMPT:\n```\n' + text + '\n```\n\nKULLANICININ EK İSTEĞİ: ' + more.rest + '\n\nPromptu bu isteğe göre düzenle. İsteğin dokunmadığı her satırı aynen bırak, dili değiştirme. Yalnızca düzenlenmiş promptun tamamını tek bir kod bloğunda ver, başka bir şey yazma.', [], 'İsteğini prompta işliyor');
       const m = a && /```[^\n]*\n([\s\S]*?)```/.exec(a)?.[1]?.trim(); if (m && m.length > text.length * .6) text = m; else extra = 'Ek isteğin prompta işlenemedi, promptun sonuna kendin ekle: ' + more.rest;
     } else if (more.rest) extra = 'Ek isteğini promptun sonuna kendin ekle: ' + more.rest;
     const head = (job === 'doku' ? 'Doku iyileştirme' : cap((n.length ? n.join(', ') : 'Gündüz').toLocaleLowerCase('tr'))) + ' promptu hazır.' + (use ? ` "${use.label}" görseliyle birlikte kullan.` : job === 'aksam' ? ' Biten gündüz sonucuna uygula.' : '');
-    const end = [extra, w.lib ? `Kütüphane ${num(no)}: ${w.lib.ad}.` : more.p ? (no ? 'Kütüphane açılamadı, genel metin kullanıldı.' : `${num(more.p)} kullanılmadı: akşam, biten gündüz görselinin üstüne uygulanıyor ve çevre aynı kalıyor.`) : '', w.text && (job === 'gunduz' || job === 'dogrudan') && 'Konum prompta girdi: ' + w.text + '.', job === 'aksam' && 'Binada tuğla, cam korkuluk ya da balkon yoksa o sözcükleri çıkar.', job === 'doku' && (L ? 'YALNIZCA BUNLARI İYİLEŞTİR' : 'IMPROVE ONLY') + ' listesinde bu binada olmayan malzeme varsa sil.', job !== 'doku' && sc.a && sc.a !== 'karsi' && 'Açı görselden farklıysa görünmeyen cepheleri model tahmin eder. Sonucu referansla karşılaştır.'].filter(Boolean).join(' ');
+    const end = [extra, w.cevre ? 'Çevre bu görsele' + (w.text || w.env ? ' ve konuma' : '') + ' göre yazıldı.' : '', w.lib ? `Kütüphane ${num(no)}: ${w.lib.ad}.` : more.p ? (no ? 'Kütüphane açılamadı, genel metin kullanıldı.' : `${num(more.p)} kullanılmadı: akşam, biten gündüz görselinin üstüne uygulanıyor ve çevre aynı kalıyor.`) : '', w.text && (job === 'gunduz' || job === 'dogrudan') && 'Konum prompta girdi: ' + w.text + '.', job === 'aksam' && 'Binada tuğla, cam korkuluk ya da balkon yoksa o sözcükleri çıkar.', job === 'doku' && (L ? 'YALNIZCA BUNLARI İYİLEŞTİR' : 'IMPROVE ONLY') + ' listesinde bu binada olmayan malzeme varsa sil.', job !== 'doku' && sc.a && sc.a !== 'karsi' && 'Açı görselden farklıysa görünmeyen cepheleri model tahmin eder. Sonucu referansla karşılaştır.'].filter(Boolean).join(' ');
     await post(to, fenced(head, text, end), job === 'gunduz' || job === 'dogrudan' ? 'bina' : undefined, sc, no); RS.db.doc('projects/' + to).update({ sahne: sc }).catch(console.error);
   }
   function building(to, sc = window.SAHNE.get(), more) {
@@ -219,7 +250,7 @@
     const show = () => { const e = plan({ f: $('b_f').value, m: $('b_m').value, c: $('b_c').value }, window.SAHNE.lang()), t = [e.f, e.m, e.c].map(x => x.trim().replace(/\s*\n\s*/g, ', ')).filter(Boolean).join('. '); $('b_o').textContent = t && 'Prompta girecek: ' + t; $('b_o').hidden = !t; };
     for (const i of ['b_f', 'b_m', 'b_c']) $(i).oninput = show; show();
     $('b_x').onclick = () => $('dn').close();
-    $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked, ...Object.fromEntries(['tip', 'yer', 'uslup'].filter(n => b[n]).map(n => [n, b[n]])) }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await give(to, night(sc) ? 'dogrudan' : 'gunduz', sc, v, more); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
+    $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked, ...Object.fromEntries(['tip', 'yer', 'uslup'].filter(n => b[n]).map(n => [n, b[n]])) }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await give(to, night(sc) ? 'dogrudan' : 'gunduz', sc, v, more || {}); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
     $('dn').showModal();
   }
   /* binayı görselden okur: kat, malzeme, arabalar. Sonuç projede durur, aynı görsele bir daha bakılmaz */
@@ -236,9 +267,17 @@ Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Konum:
   }
   const connected = async () => RS.ai && (!window.studyo || (await window.studyo.account.get()).ai.connected);
   /* sahne komutları: zaman, mevsim, hava ve kamera bölümlerini her zaman program kurar. İşlendiyse true */
-  async function scene(text, to) {
+  const pending = () => { const m = [...RS.msgs].reverse().find(x => x.role === 'claude'); return m?.act === 'konum' && m.cmd ? m : null; };
+  /* konum penceresinden kaydedilince bekleyen prompt kendiliğinden hazırlanır */
+  function resume(skip) { const m = pending(), to = RS.pid; if (!m || !to) return false; (async () => { if (skip) await RS.db.doc('projects/' + to).update({ konumsuz: true }); await scene(m.cmd, to, RS.proj?.loc || '', true); })().catch(e => { console.error(e); RS.note('Hazırlanamadı. Yeniden dene.'); }); return true; }
+  async function scene(text, to, given = '', asked) {
     const S = window.SAHNE, x = S.parse(text), t = low(text), change = /degistir|duzelt|yerine|karsilastir|fark/.test(t); let sc = x.s, rest = x.rest, doku = x.doku;
-    const loc = await S.adopt(to, x.loc);
+    /* az önce konumu sorduysa gelen yazı cevaptır */
+    const wait = pending(); if (wait && !x.n && !change && text.length < 600 && !/\?|\bprompt\b|^\W*(selam|merhaba)/.test(t)) {
+      const no = /^\W*(yok|gec|atla|bilmiyorum|farketmez|fark etmez|bos ver|konumsuz)/.test(t); if (!no && S.place(text).bad) { await post(to, 'Bu kısa bağlantının içinde yer bilgisi yok. Adresi ya da koordinatı yaz.', 'konum', wait.sc, 0, wait.cmd); return true; }
+      await RS.db.doc('projects/' + to).update(no ? { konumsuz: true } : { loc: text.trim() }); return scene(wait.cmd, to, no ? '' : text.trim(), true);
+    }
+    const loc = await S.adopt(to, x.loc) || given;
     if (!x.n) {
       if (change || !/prompt|hazirla|olustur/.test(t)) return false;
       sc = S.read(t, {}); doku = /doku|kalite|iyilestir/.test(t); if (!doku && !S.any(sc)) { if (!/^\W*prompt\W*(u|unu)?\W*(olustur|hazirla)?\W*$/.test(t)) return false; } rest = text.length > 70 ? text : '';
@@ -246,8 +285,9 @@ Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Konum:
     if (x.loc && !S.any(sc) && !doku && !rest && !/prompt oluştur/i.test(text)) { const w = S.place(x.loc); await post(to, w.bad ? 'Bu kısa bağlantının içinde yer bilgisi yok. Adresi ya da koordinatı yaz.' : 'Konum kaydedildi: ' + w.text + '. Sonraki promptlara girecek.'); return true; }
     const on = await connected(), more = { rest, on, loc, p: x.p };
     if (doku) { await give(to, 'doku', sc, null, more); return true; }
-    const job = x.p && night(sc) && RS.ref ? 'dogrudan' : jobOf(sc); if (job === 'aksam') { await give(to, job, sc, null, more); return true; }
-    const p = RS.P.find(y => y.id === to), ref = RS.ref || RS.cur, L = S.lang(); let b = p?.bina;
+    await judge(to, on); const job = x.p && night(sc) && model() ? 'dogrudan' : jobOf(sc); if (job === 'aksam') { await give(to, job, sc, null, more); return true; }
+    { const q = RS.P.find(y => y.id === to); if (!asked && !loc && !q?.loc && !q?.konumsuz) { await post(to, 'Bina nerede? Adresi, koordinatı ya da harita bağlantısını yaz. Komşu binaları, kaldırımı ve ağaçları o yere göre kurayım.' + (q?.env ? ` Şimdilik yalnızca "${q.env}" biliyorum.` : ''), 'konum', sc, 0, text); return true; } }
+    const p = RS.P.find(y => y.id === to), ref = model() || RS.cur, L = S.lang(); let b = p?.bina;
     const good = b?.f && b.m && (!b.img || !ref || b.img === ref.id) && (!b.l || b.l === (L ? 'tr' : 'en')) && (!on || !b.img || b.tip);
     if (!good) {
       if (!on) { building(to, sc, more); return true; }
@@ -262,13 +302,13 @@ Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Konum:
   }
   /* yanıtın altındaki düğme */
   function acts(L) {
-    RS_msgs().forEach((m, i) => { const d = L.children[i]; if (!m.act || !d) return; const b = el('button', 'mb', m.act === 'bina' ? 'Bina bilgisini değiştir' : "Claude'da sor"); b.type = 'button';
+    RS_msgs().forEach((m, i) => { const d = L.children[i]; if (!m.act || !d) return; if (m.act === 'konum') { if (pending() !== m) return; const g = el('div', 'mbs'), a = el('button', 'mb', 'Konumu gir'), n = el('button', 'mb', 'Konumsuz devam et'); a.type = n.type = 'button'; a.onclick = () => window.SAHNE.konum(); n.onclick = () => { n.disabled = true; resume(true); }; g.append(a, n); d.append(g); return; } const b = el('button', 'mb', m.act === 'bina' ? 'Bina bilgisini değiştir' : "Claude'da sor"); b.type = 'button';
       b.onclick = m.act === 'bina' ? () => building(RS.pid, { ...(m.sc || {}) }, { p: m.p }) : async () => { const q = RS.msgs.slice(0, i).reverse().find(x => x.role === 'user')?.text || ''; try { await navigator.clipboard.writeText(`Mimari render hazırlıyorum. Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Konum: ${window.SAHNE.place(RS.proj?.loc).text || 'belirtilmedi'}. Görseli ekliyorum, önce ona bak. Prompt verirsen aşağıdaki kurallara göre, sonda yazan prompt dilinde ve tek kod bloğunda ver. Açıklaman Türkçe ve kısa olsun.\n\nİSTEĞİM:\n${q}\n\nKURALLAR:\n${RS.SKILL}\n\n${window.SAHNE.rules()}`); } catch { return RS.note('Kopyalanamadı.'); } RS.note('Kopyalandı. Claude açılınca yapıştır.'); window.open('https://claude.ai/new'); };
       const g = el('div', 'mbs'); g.append(b); if (m.act === 'bina') { const z = el('button', 'mb', 'Başka prompt seç'); z.type = 'button'; z.onclick = () => library({ ...(m.sc || {}) }); g.append(z); } d.append(g); });
   }
   const RS_msgs = () => window.RS?.msgs || [];
 
-  window.EK = { palette, library, match, entry, info, keyless, scene, english, log: L => { acts(L); log(L); } };
+  window.EK = { isModel, resume, palette, library, match, entry, info, keyless, scene, english, log: L => { acts(L); log(L); } };
   const kb = el('button'); kb.type = 'button'; kb.id = 'kut'; kb.title = 'Prompt kütüphanesi'; kb.setAttribute('aria-label', kb.title); kb.setAttribute('aria-haspopup', 'dialog'); kb.setAttribute('aria-expanded', 'false'); kb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10.300 5.200 7.500 4.700 4 5v13c3.500-.3 6.300.2 8 1.500 1.700-1.300 4.500-1.800 8-1.500V5c-3.500-.3-6.300.2-8 1.500zM12 6.500v13"/></svg>'; $('kon').after(kb); kb.onclick = () => library();
   $('ara').onclick = e => { e.stopPropagation(); palette(); }; $('ara').title = 'Ara (' + M + 'K)';
   $('msg').addEventListener('input', slash); $('msg').addEventListener('blur', slShut); addEventListener('resize', slShut);
