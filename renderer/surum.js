@@ -1,6 +1,9 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.20';
+window.SURUM = '1.0.21';
 window.SURUM_NOTU = [
+  'Simgeler artık komut yazıyor: /akşam /ilkbahar prompt oluştur. Seçtiğin zaman, mevsim ve hava prompta kesin giriyor.',
+  'Bina görselden bir kez okunuyor, sonraki promptlarda aynı bilgi kullanılıyor.',
+  'Konum simgesi: adres, koordinat ya da harita bağlantısı. /konum yazarak da verebilirsin.',
   'Telefonda bar başlığın altına indi, ayarlar tam ekran ve sekmeli oldu.',
   'Yazma alanı yumuşadı. Sol üstte güneş ve mevsim simgeleri var, basınca seçenekler açılıyor. Mevsimler de eklendi.',
   'Web sürümü: aynı stüdyo Claude içinde, API anahtarı olmadan kendi planınla çalışıyor. Telefonda da açılıyor.',

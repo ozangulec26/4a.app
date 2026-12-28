@@ -141,20 +141,32 @@ Hiçbir malzemenin ölçeğini, desenini ya da rengini değiştirme. Kumlanmayı
 
 KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değişen malzeme, değişen renk, yeniden ışıklandırma, HDR görünümü, plastik yüzey, hale, yazı, logo.`,
   };
-  const H = { SEASON: ['SEASON', 'MEVSİM'], LIGHT: ['LIGHT', 'IŞIK'], WEATHER: ['WEATHER', 'HAVA'], CAMERA: ['CAMERA', 'KAMERA'], SKY: ['SKY', 'GÖKYÜZÜ'], CARS: ['CARS', 'ARABALAR'], AVOID: ['AVOID', 'KAÇIN'], ATMOSPHERE: ['ATMOSPHERE', 'ATMOSFER'] };
+  const H = { LOCATION: ['LOCATION', 'KONUM'], LIGHTING: ['LIGHTING', 'AYDINLATMA'], SEASON: ['SEASON', 'MEVSİM'], LIGHT: ['LIGHT', 'IŞIK'], WEATHER: ['WEATHER', 'HAVA'], CAMERA: ['CAMERA', 'KAMERA'], SKY: ['SKY', 'GÖKYÜZÜ'], CARS: ['CARS', 'ARABALAR'], AVOID: ['AVOID', 'KAÇIN'], ATMOSPHERE: ['ATMOSPHERE', 'ATMOSFER'] };
   const block = n => { const t = window.RS.SKILL, i = t.indexOf('\n## ' + n + '.'), a = t.indexOf('```\n', i); return i < 0 || a < 0 ? '' : t.slice(a + 4, t.indexOf('\n```', a)); };
   const sec = (t, k, L, f) => { const h = H[k][L] + ':\n', i = t.indexOf(h); if (i < 0) return t; const a = i + h.length, z = t.indexOf('\n\n', a); return t.slice(0, a) + f(t.slice(a, z < 0 ? undefined : z)) + (z < 0 ? '' : t.slice(z)); };
   const before = (t, k, L, s) => t.replace(H[k][L] + ':\n', () => s + '\n\n' + H[k][L] + ':\n');
+  const part = (t, k, L) => { const h = H[k][L] + ':\n', i = t.indexOf(h), z = t.indexOf('\n\n', i); return i < 0 ? '' : t.slice(i, z < 0 ? undefined : z); };
   const swap = (t, a, b) => t.replace(a, () => b);
 
   /* iş: gunduz, aksam, doku. b yoksa köşeli parantezler kalır, onları Claude görsele göre doldurur */
-  function build(job, b, s, L, res) {
+  function build(job, b, s, L, res, where) {
+    /* akşam ya da gece, doğrudan SketchUp görselinden: gündüz metninin ışığı yerine akşamın gökyüzü ve aydınlatması */
+    if (job === 'dogrudan') {
+      const e = build('aksam', null, { t: s.t, w: s.w }, L, res), light = ['SKY', 'LIGHTING', 'ATMOSPHERE'].map(k => part(e, k, L)).join('\n\n'), h = H.LIGHT[L] + ':\n';
+      let t = build('gunduz', b, { ...s, t: undefined }, L, res, where); const i = t.indexOf(h), z = t.indexOf('\n\n', i); t = t.slice(0, i) + light + t.slice(z);
+      return L ? t.replace('fotogerçekçi bir mimari fotoğrafa dönüştür', s.t === 'gece' ? 'fotogerçekçi bir gece mimari fotoğrafına dönüştür' : 'fotogerçekçi bir alacakaranlık mimari fotoğrafına dönüştür') : t.replace('into a photorealistic architectural photograph', s.t === 'gece' ? 'into a photorealistic architectural night photograph' : 'into a photorealistic architectural dusk photograph');
+    }
     let t = L ? TR[{ gunduz: 1, aksam: 2, doku: 3 }[job]] : block({ gunduz: 1, aksam: 2, doku: 3 }[job]);
     if (job === 'gunduz') {
       if (b) {
         const cars = String(b.c || '').split('\n').map(x => x.trim()).filter(Boolean); t = swap(swap(t, '[FLOORS]', b.f), '[MATERIALS, COLORS AND WHERE EACH ONE IS]', b.m.replace(/\s*\n\s*/g, ', '));
         if (cars.length) t = swap(swap(t, '[CAR LIST: MODEL, COLOR AND POSITION OF EACH ONE]', cars.join('; ')), '[NUMBER]', String(cars.length)).replace('exactly 1 cars, each', 'exactly 1 car,');
         else t = t.replace(new RegExp(H.CARS[L] + ':\\n[\\s\\S]*?\\n\\n'), '').replace(H.AVOID[L] + ': ', H.AVOID[L] + (L ? ': araba, ' : ': cars, '));
+      }
+      if (where?.text || where?.env) {
+        const o = []; if (where.text) o.push(L ? `Bina burada: ${where.text}. Bitki örtüsü, iklim, kaldırım ve sokak karakteri bu yere uygun olsun. Tanınan bir yapı, tabela ya da yazı ekleme.` : `The building stands at: ${where.text}. Keep vegetation, climate, paving and street character believable for this place. Do not add landmarks, signs or text.`);
+        if (where.env) { o.push(L ? `Çevre: ${where.env}. Komşu yapılar sade ve arka planda kalsın.` : `Surroundings: ${where.env}. Keep any neighboring buildings plain and in the background.`); t = t.replace(L ? ' Başka ev ya da bina yok.' : ' No other houses or buildings anywhere.', '').replace(L ? 'başka bina, ' : 'other buildings, ', ''); }
+        t = before(t, 'LIGHT', L, H.LOCATION[L] + ':\n' + o.join(' '));
       }
       const time = SUN[s.t] ? s.t : 'gunduz';
       if (dull(s.w)) t = sec(t, 'LIGHT', L, () => SOFT[time][L]); else if (time !== 'gunduz') t = sec(t, 'LIGHT', L, () => SUN[time][L]);
@@ -190,27 +202,46 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
     return t;
   }
 
-  /* ---- seçim: projede saklanır ---- */
-  let draft = {}; const KEYS = Object.keys(SETS), clean = s => Object.fromEntries(KEYS.filter(k => SETS[k].some(x => x[0] === s?.[k])).map(k => [k, s[k]]));
-  const get = () => clean(window.RS?.pid ? window.RS.proj?.sahne : draft), names = s => KEYS.filter(k => s[k]).map(k => nameOf(k, s[k])), any = s => KEYS.some(k => s[k]);
-  let hold = null;
-  function put(k, v) {
-    const s = { ...(hold || get()) }; if (!v || s[k] === v) delete s[k]; else s[k] = v; hold = s; draw();
-    if (!window.RS.pid) { draft = s; hold = null; return draw(); }
-    const id = window.RS.pid; window.RS.db.doc('projects/' + id).update({ sahne: s }).catch(e => { console.error(e); window.RS.note('Kaydedilemedi. Yeniden dene.'); }).finally(() => { if (hold === s) setTimeout(() => { if (hold === s) { hold = null; draw(); } }, 250); });
+  /* ---- seçim: yazma alanındaki komutlar. Simge komutu yazar, elle yazılan komut simgeyi yakar ---- */
+  const KEYS = Object.keys(SETS), low = x => String(x).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  const CMD = {
+    t: { dogum: 'gündoğumu', sabah: 'sabah', gunduz: 'gündüz', batim: 'günbatımı', aksam: 'akşam', gece: 'gece' }, m: { ilkbahar: 'ilkbahar', yaz: 'yaz', sonbahar: 'sonbahar', kis: 'kış' },
+    w: { acik: 'yağmursuz', bulut: 'bulutlu', yagmur: 'yağmurlu', islak: 'yağmursonrası', kar: 'karlı', sis: 'sisli' }, a: { karsi: 'karşıdan', kose: 'köşeden', alcak: 'alçaktan', drone: 'drone', kus: 'kuşbakışı' },
+    d: { yakin: 'yakın', orta: 'orta', uzak: 'uzak' }, o: { yatay: 'yatay', dikey: 'dikey', kare: 'kare' }, l: { 24: '24mm', 35: '35mm', 50: '50mm', 85: '85mm' },
+  };
+  const FIND = Object.fromEntries(KEYS.flatMap(k => Object.entries(CMD[k]).map(([v, n]) => [low(n), [k, v]]))), GO = 'prompt oluştur';
+  Object.assign(FIND, { bahar: ['m', 'ilkbahar'], yagmur: ['w', 'yagmur'], kar: ['w', 'kar'], sis: ['w', 'sis'], bulut: ['w', 'bulut'], kusbakis: ['a', 'kus'], kose: ['a', 'kose'] });
+  /* metni ayırır: s seçimler, loc konum, doku, rest kalan istek */
+  function parse(x) {
+    const s = {}; let loc = '', doku = false, n = 0, t = String(x || '').replace(/(^|\s)\/konum(?:\s+([^\n]*?))?(?=\s+\/[^\s\/\d]|\s+prompt oluştur|\n|$)/iu, (_, a, v) => { loc = (v || '').trim(); n++; return a; });
+    t = t.replace(/(^|\s)\/([^\s\/]+)/gu, (all, a, w) => { const k = low(w).replace(/[.,;!?]+$/, ''); if (k === 'doku') { doku = true; n++; return a; } const h = FIND[k]; if (!h) return all; s[h[0]] = h[1]; n++; return a; });
+    return { s, loc, doku, n, rest: t.replace(/\s+/g, ' ').replace(/^[\s,.;]*(?:prompt(?:u|unu)?\s*)?(?:oluştur|hazırla)?[\s,.;]*$/iu, '').replace(/\bprompt oluştur\b/iu, '').trim() };
   }
-  const now = () => hold || get(), lang = () => window.AYAR?.dil === 'tr' ? 1 : 0;
-  const text = () => { const s = now(); return any(s) ? names(s).join(', ').toLocaleLowerCase('tr').replace(/^./, c => c.toLocaleUpperCase('tr')) + ' için promptu hazırla' : ''; };
-  async function adopt(to) { if (any(draft)) { const s = draft; draft = {}; await window.RS.db.doc('projects/' + to).update({ sahne: s }); return s; } return null; }
+  const names = s => KEYS.filter(k => s[k]).map(k => nameOf(k, s[k])), any = s => KEYS.some(k => s[k]), now = () => parse($('msg').value).s, lang = () => window.AYAR?.dil === 'tr' ? 1 : 0;
+  const line0 = (s, x) => [...KEYS.filter(k => s[k]).map(k => '/' + CMD[k][s[k]]), ...(x.doku ? ['/doku'] : []), ...(x.loc ? ['/konum ' + x.loc] : []), x.rest || GO].join(' ');
+  function put(k, v) {
+    const x = parse($('msg').value), s = { ...x.s }; if (!v || s[k] === v) delete s[k]; else s[k] = v;
+    window.RS.fill(any(s) || x.loc || x.doku ? line0(s, x) : x.rest); draw();
+  }
+  /* konum: adres, koordinat ya da harita bağlantısı */
+  function place(raw) {
+    const x = String(raw || '').replace(/\s+/g, ' ').trim(); if (!x) return { text: '' };
+    const n = v => +v.replace(',', '.'), ok = (a, b) => Math.abs(a) <= 90 && Math.abs(b) <= 180, url = /https?:\/\/\S+/i.exec(x)?.[0];
+    if (url) {
+      let u = url; try { u = decodeURIComponent(url); } catch { /* bozuk kodlama */ }
+      const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(u) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(u) || /[?&](?:q|query|ll|center)=(?:loc:)?(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(u), nm = /\/place\/([^/@]+)/.exec(u)?.[1]?.replace(/\+/g, ' ').trim(), q = /[?&](?:q|query)=([^&]+)/.exec(u)?.[1]?.replace(/\+/g, ' ').trim(), rest = x.replace(url, '').trim();
+      const t = [rest || (nm && !/^-?\d/.test(nm) ? nm : '') || (!m && q) || '', m ? `${(+m[1]).toFixed(5)}, ${(+m[2]).toFixed(5)}` : ''].filter(Boolean).join(', '); return t ? { text: t.slice(0, 200) } : { text: '', bad: true };
+    }
+    const c = /(-?\d{1,2}[.,]\d{2,})\s*°?\s*[NnKk]?\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})/.exec(x); if (c && ok(n(c[1]), n(c[2]))) { const t = x.replace(c[0], '').replace(/^[\s,;°EeDd]+|[\s,;°]+$/g, ''); return { text: [t, `${n(c[1])}, ${n(c[2])}`].filter(Boolean).join(', ').slice(0, 200) }; }
+    return { text: x.slice(0, 200) };
+  }
   /* yazılan sözcükler simgelerin önüne geçer */
   const WORDS = { t: [['dogum', /gun dogumu/], ['batim', /gun batimi/], ['gece', /\bgece/], ['aksam', /\baksam/], ['gunduz', /\bgunduz|\bsabah/]], w: [['islak', /yagmur sonrasi|islak/], ['acik', /yagmursuz/], ['yagmur', /yagmur/], ['kar', /\bkarli\b|\bkar\b/], ['sis', /\bsisli\b|\bsis\b/], ['bulut', /bulutlu/]], m: [['ilkbahar', /ilkbahar|\bbahar/], ['sonbahar', /sonbahar/], ['yaz', /\byaz(in|lik)?\b(?! )|yaz mevsimi/], ['kis', /\bkis(in)?\b/]], a: [['drone', /\bdron/], ['kus', /kus ?bakisi/], ['kose', /\bkose/], ['alcak', /alcaktan|alcak aci/], ['karsi', /karsidan/]], d: [['yakin', /yakindan|yakin plan/], ['uzak', /uzaktan|uzak plan/]], o: [['dikey', /\bdikey/], ['kare', /\bkare\b/], ['yatay', /\byatay/]] };
   const read = (t, s) => { const o = { ...s }; for (const k in WORDS) { const h = WORDS[k].find(x => x[1].test(t)); if (h) o[k] = h[0]; } return o; };
-  /* API ile çalışan Claude'a giden ek kural */
-  function rules() {
-    const s = now(), L = lang(), o = [L ? 'PROMPT DİLİ: Türkçe. Hangi prompt istenirse istensin Türkçe ver, kurallardaki İngilizce metinleri Türkçeye çevir.' : 'PROMPT DİLİ: İngilizce.'];
-    if (any(s) || L) o.push((any(s) ? 'KULLANICININ SEÇTİĞİ SAHNE: ' + names(s).join(', ') + '. Kullanıcı mesajında başka bir şey yazmadıkça bu sahneyi kullan.\n' : '') + 'Prompt istenirse şu iskeleti kullan, köşeli parantezleri görsele göre doldur, kalan metni değiştirme:\n\n' + build(s.t === 'aksam' || s.t === 'gece' ? 'aksam' : 'gunduz', null, s, L, window.RS.res)); return o.join('\n\n');
-  }
+  /* sohbetteki genel sorulara giden ek kural; sahne promptlarını program kendisi kurar */
+  const rules = () => (lang() ? 'PROMPT DİLİ: Türkçe. Hangi prompt istenirse istensin Türkçe ver, kurallardaki İngilizce metinleri Türkçeye çevir.' : 'PROMPT DİLİ: İngilizce.') + '\nSohbette eski promptlar durur. Kullanıcı yeni bir zaman, mevsim, hava ya da açı isterse eskisini tekrar etme, istediğine göre yeniden yaz.';
 
+  let pop = null, locDraft = '';
   /* ---- simge sırası ---- */
   const hz = el('div'); hz.id = 'hz'; hz.setAttribute('role', 'toolbar'); hz.setAttribute('aria-label', 'Sahne ayarları'); const say = el('span', 'hs'); say.setAttribute('aria-live', 'polite');
   const mk = (k, [v, n, d]) => { const b = el('button'); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; b.setAttribute('aria-label', n); b.innerHTML = svg(d); b.onclick = () => put(k, v); b.onpointerenter = b.onfocus = () => { say.textContent = n; say.classList.add('tip'); }; b.onpointerleave = b.onblur = () => line(); return b; };
@@ -222,18 +253,18 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
     w.paint = s => { const on = kinds.filter(k => s[k]), o = openG === id; b.innerHTML = TRI + (on.length ? on : ['']).map(k => svg(k ? SETS[k].find(x => x[0] === s[k])[2] : base)).join(''); b.setAttribute('aria-expanded', o); b.classList.toggle('on', !!on.length); w.classList.toggle('op', o); l.inert = !o; }; return w;
   };
   const folds = [fold('zaman', 'Güneş ve zaman', ['t'], SUN0), fold('mevsim', 'Mevsim ve hava', ['m', 'w'], LEAF)];
-  hz.append(...folds, say); const off = el('button', 'hx'); off.type = 'button'; off.title = 'Seçimleri temizle'; off.setAttribute('aria-label', 'Seçimleri temizle'); off.innerHTML = svg('M7 7l10 10M17 7L7 17'); off.onclick = () => { hold = {}; const id = window.RS.pid; if (id) window.RS.db.doc('projects/' + id).update({ sahne: {} }).finally(() => setTimeout(() => { hold = null; draw(); }, 250)); else { draft = {}; hold = null; } draw(); }; hz.append(off);
+  hz.append(...folds, say); const off = el('button', 'hx'); off.type = 'button'; off.title = 'Seçimleri temizle'; off.setAttribute('aria-label', 'Seçimleri temizle'); off.innerHTML = svg('M7 7l10 10M17 7L7 17'); off.onclick = () => { const x = parse($('msg').value); window.RS.fill(x.rest); draw(); }; hz.append(off);
   $('chat').prepend(hz);
   const kam = el('button'); kam.type = 'button'; kam.id = 'kam'; kam.title = 'Kamera'; kam.setAttribute('aria-label', 'Kamera'); kam.setAttribute('aria-haspopup', 'dialog'); kam.setAttribute('aria-expanded', 'false'); kam.innerHTML = `<svg ${NS}><path d="M4.500 8h3l1.500-2.500h6L16.500 8h3A1.500 1.500 0 0 1 21 9.500v8a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500v-8A1.500 1.500 0 0 1 4.500 8z"/><circle cx="12" cy="13.200" r="3.300"/></svg>`; $('clip').after(kam);
-  const line = () => { const s = now(); say.classList.remove('tip'); say.textContent = names(s).join(', '); };
+  const kon = el('button'); kon.type = 'button'; kon.id = 'kon'; kon.title = 'Konum'; kon.setAttribute('aria-label', 'Konum'); kon.setAttribute('aria-haspopup', 'dialog'); kon.setAttribute('aria-expanded', 'false'); kon.innerHTML = svg('M12 21s-6.500-5.700-6.500-11a6.500 6.500 0 0 1 13 0c0 5.300-6.500 11-6.500 11zM12 7.700a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 1 0 0-4.800'); kam.after(kon);
+  const line = () => { say.classList.remove('tip'); say.textContent = ''; };
   function draw() {
-    const s = now(); for (const f of folds) f.paint(s); for (const b of hz.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', s[b.dataset.k] === b.dataset.v); if (!say.classList.contains('tip')) line(); off.hidden = !any(s); kam.classList.toggle('on', camSet(s)); $('chat').classList.toggle('hazir', any(s));
-    if (!/^Dinliyorum/.test($('msg').placeholder)) $('msg').placeholder = any(s) ? (innerWidth < 640 ? 'Gönder, prompt hazırlansın' : 'Promptu hazırlamak için gönder, ya da bir şey ekle') : (window.AI?.to || "Claude'a") + (innerWidth < 640 ? ' yaz' : ' yaz, hazır istekler için /'); if (pop) paint();
+    const s = now(); for (const f of folds) f.paint(s); for (const b of hz.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', s[b.dataset.k] === b.dataset.v); if (!say.classList.contains('tip')) line(); off.hidden = !any(s); kam.classList.toggle('on', camSet(s)); kon.classList.toggle('on', !!(window.RS?.pid ? window.RS.proj?.loc : locDraft));
+    if (!/^Dinliyorum/.test($('msg').placeholder)) $('msg').placeholder = (window.AI?.to || "Claude'a") + (innerWidth < 640 ? ' yaz' : ' yaz, hazır istekler için /'); if (pop?.by === kam) paint();
   }
 
   /* ---- kamera penceresi ---- */
-  let pop = null;
-  const shut = f => { if (!pop) return; pop.remove(); pop = null; kam.setAttribute('aria-expanded', 'false'); if (f) kam.focus(); };
+  const shut = f => { if (!pop) return; const b = pop.by; pop.remove(); pop = null; b.setAttribute('aria-expanded', 'false'); if (f) b.focus(); };
   function paint() {
     const s = now(); for (const b of pop.querySelectorAll('[data-k]')) b.setAttribute('aria-checked', (s[b.dataset.k] || '') === b.dataset.v);
     /* yandan görünüş: kameranın yüksekliği, uzaklığı ve görüş açısı */
@@ -241,7 +272,7 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
     q.querySelector('.cn').setAttribute('points', `${x},${y} ${p(-f)} ${p(f)}`); q.querySelector('.cm').setAttribute('transform', `translate(${x} ${y}) rotate(${(ang * 180 / Math.PI).toFixed(1)})`); q.querySelector('.sd').style.opacity = s.a === 'kose' ? 1 : 0; const fr = q.querySelector('.fr'); fr.setAttribute('width', r[0]); fr.setAttribute('height', r[1]); fr.setAttribute('x', 318 - r[0] / 2); fr.setAttribute('y', 54 - r[1] / 2);
   }
   kam.onclick = () => {
-    if (pop) return shut(true); pop = el('div', 'mpk kp2'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Kamera');
+    if (pop?.by === kam) return shut(true); shut(); pop = el('div', 'mpk kp2'); pop.by = kam; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Kamera');
     pop.innerHTML = `<svg class="kv" viewBox="0 0 346 90" aria-hidden="true"><defs><linearGradient id="kvg" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient><clipPath id="kvc"><path d="M0 0H292V82H0z"/></clipPath></defs><path class="gr" d="M8 82H292"/><rect class="fr" rx="1.500"/><g class="bl"><path class="sd" d="M246 26l20 7v49h-20z"/><path d="M202 26h44v56h-44z"/><path class="wn" d="M209 34h10v7h-10zM229 34h10v7h-10zM209 47h10v7h-10zM229 47h10v7h-10zM209 60h10v7h-10zM229 60h10v7h-10zM218 72h12v10h-12z"/></g><g clip-path="url(#kvc)"><polygon class="cn" fill="url(#kvg)"/></g><g class="cm"><rect x="-13" y="-5" width="13" height="10" rx="2"/><path d="M0-3l5-2v10l-5-2z"/></g></svg>`;
     for (const [k, t, a] of [['a', 'Açı', [['', 'Aynı'], ...ANGLE]], ['d', 'Uzaklık', [['', 'Aynı'], ...DIST]], ['o', 'Kadraj', FRAME], ['l', 'Lens', LENS]]) {
       const g = el('div', 'kr2'), w = el('div'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', t); g.append(el('span', '', t), w);
@@ -250,8 +281,24 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
     document.body.append(pop); paint(); const c = $('chat').getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(c.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(46, c.top - pop.offsetHeight - 8) + 'px'; pop.style.transformOrigin = '0 100%'; kam.setAttribute('aria-expanded', 'true'); dispatchEvent(new Event('ayarcam')); pop.querySelector('[aria-checked=true]')?.focus({ preventScroll: true });
     pop.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return shut(true); } const G = [...pop.querySelectorAll('.kr2>div')], g = G.findIndex(x => x.contains(document.activeElement)), l = g < 0 ? [] : [...G[g].children], i = l.indexOf(document.activeElement), h = { ArrowRight: 1, ArrowLeft: -1 }[e.key], v = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (h && i >= 0) { e.preventDefault(); l[(i + h + l.length) % l.length].focus(); } if (v && g >= 0) { e.preventDefault(); const n = G[(g + v + G.length) % G.length]; n.children[Math.min(i, n.children.length - 1)].focus(); } };
   };
-  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !kam.contains(e.target)) shut(); }, true); addEventListener('resize', () => shut());
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !pop.by.contains(e.target)) shut(); }, true); let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; shut(); } });
 
-  window.SAHNE = { build, read, get: now, text, any, names, lang, rules, draw, adopt, open: () => pop || kam.click(), camSet };
+  /* ---- konum penceresi ---- */
+  const setLoc = async v => { if (window.RS.pid) await window.RS.db.doc('projects/' + window.RS.pid).update({ loc: v }); else locDraft = v; draw(); };
+  kon.onclick = () => {
+    if (pop?.by === kon) return shut(true); shut(); pop = el('div', 'mpk kp3'); pop.by = kon; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Konum');
+    const f = el('form'), l = el('label', '', 'Konum'), i = el('input'), h = el('p'), g = el('div', 'kb'), a = el('a', 'lnk', 'Haritada gör'), d = el('button', '', 'Temizle'), ok = el('button', 'main', 'Kaydet');
+    i.id = 'konum'; l.htmlFor = 'konum'; i.maxLength = 600; i.autocomplete = 'off'; i.placeholder = 'Adres, 40.8772, 29.2351 ya da harita bağlantısı'; i.value = (window.RS.pid ? window.RS.proj?.loc : locDraft) || ''; h.setAttribute('role', 'status'); a.target = '_blank'; a.rel = 'noopener'; d.type = 'button'; ok.type = 'submit';
+    const see = () => { const p = place(i.value); h.textContent = p.bad ? 'Bu kısa bağlantının içinde yer bilgisi yok. Adresi ya da koordinatı yaz.' : p.text ? 'Prompta girecek: ' + p.text : 'Bitki örtüsü, iklim ve sokak karakteri bu yere göre yazılır.'; a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.text || ''); a.hidden = !p.text; d.hidden = !i.value; return p; };
+    i.oninput = see; const save = async v => { try { await setLoc(v); shut(true); window.RS.note(v ? 'Konum kaydedildi. Sonraki promptlara girecek.' : 'Konum kaldırıldı.'); } catch (e) { console.error(e); window.RS.note('Kaydedilemedi. Yeniden dene.'); } };
+    f.onsubmit = e => { e.preventDefault(); if (!see().bad) save(i.value.trim()); }; d.onclick = () => save(''); g.append(a, d, ok); f.append(l, i, h, g); pop.append(f); see();
+    pop.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(true); } };
+    document.body.append(pop); const c = $('chat').getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(c.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(46, c.top - pop.offsetHeight - 8) + 'px'; kon.setAttribute('aria-expanded', 'true'); dispatchEvent(new Event('ayarcam')); i.focus({ preventScroll: true });
+  };
+  /* proje yokken yazılan konum, açılan projeye geçer */
+  async function adopt(to, loc) { const v = loc || locDraft; locDraft = ''; if (v) await window.RS.db.doc('projects/' + to).update({ loc: v }); return v; }
+  const LIST = [...['t', 'm', 'w', 'a', 'd', 'o', 'l'].flatMap(k => Object.entries(CMD[k]).map(([v, n]) => ({ n, k, v, t: nameOf(k, v) })))];
+
+  window.SAHNE = { fold: () => { openG = ''; draw(); }, build, parse, place, put, LIST, read, get: now, any, names, lang, rules, draw, adopt, open: () => pop?.by === kam || kam.click(), konum: () => pop?.by === kon || kon.click(), camSet };
   draw();
 })();

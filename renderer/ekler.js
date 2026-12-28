@@ -7,17 +7,16 @@
   const FENCE = /```[^\n]*\n([\s\S]*?)```/g;
 
   const READY = [
-    ['gündüz', 'Bu görsel için gündüz promptunu hazırla'],
-    ['akşam', 'Gündüz sonucunu akşama çeviren promptu hazırla'],
-    ['doku', 'Doku iyileştirme promptunu hazırla'],
     ['kontrol', 'Sonucu referansla karşılaştır. Kat, pencere, korkuluk, malzeme ve araba farklarını yaz'],
     ['arabalar', 'Görseldeki arabaları marka, model, renk ve yerleriyle yaz'],
     ['değiştir', 'Son promptta yalnızca şunu değiştir: '],
+    ['doku', 'Doku iyileştirme promptunu hazırla'],
     ['bina', 'Bina bilgisini aç'],
+    ['konum', 'Adres ya da koordinat gir'],
     ['bitti', 'Tamam, bitti'],
   ];
 
-  const BINA = READY.find(x => x[0] === 'bina');
+  const BINA = READY.find(x => x[0] === 'bina'), KONUM = READY.find(x => x[0] === 'konum');
 
   /* ---- prompt geçmişi: bütün projelerdeki kod blokları ---- */
   async function prompts() {
@@ -75,11 +74,11 @@
   let sl = null, si = 0, so = [];
   const slShut = () => { sl?.remove(); sl = null; };
   const slMark = i => { si = (i + so.length) % so.length; [...sl.children].forEach((x, n) => x.setAttribute('aria-selected', n === si)); };
-  const slRun = i => { const x = so[i]; slShut(); if (!x) return; if (x === BINA) { RS.type(''); RS.pid ? building(RS.pid) : RS.note('Önce proje aç.'); } else RS.type(x[1]); };
+  const slRun = i => { const x = so[i]; slShut(); if (!x) return; const v = $('msg').value.replace(/(^|\s)\/[^\s\/]*$/u, '$1').trim(); if (x.k) { $('msg').value = v; if (window.SAHNE.get()[x.k] !== x.v) window.SAHNE.put(x.k, x.v); return RS.type($('msg').value.trimEnd() + ' '); } if (x === BINA) { RS.type(v); RS.pid ? building(RS.pid) : RS.note('Önce proje aç.'); } else if (x === KONUM) { RS.type(v); window.SAHNE.konum(); } else RS.type((v ? v + ' ' : '') + x[1]); };
   /* Ayarlar, Render: kullanıcının kendi istekleri, her satır "ad: istek" */
   const mine = () => String(window.AYAR?.slash || '').split('\n').map(l => /^\s*\/?([^:]{1,24}):\s*(.+)$/.exec(l)).filter(Boolean).map(m => [m[1].trim(), m[2].trim()]);
   function slash() {
-    const m = /^\/([^\n]{0,24})$/.exec($('msg').value); so = m ? [...mine(), ...READY].filter(x => low(x[0]).startsWith(low(m[1]))) : [];
+    const m = /(?:^|\s)\/([^\s\/]{0,24})$/u.exec($('msg').value), scene = window.SAHNE.LIST.map(x => Object.assign([x.n, x.t], { k: x.k, v: x.v })); so = m ? [...mine(), ...(m[1] ? [...scene, ...READY] : [...READY, ...scene])].filter(x => low(x[0]).startsWith(low(m[1]))) : [];
     if (!so.length) return slShut();
     if (!sl) { sl = el('div', 'sl'); sl.setAttribute('role', 'listbox'); sl.setAttribute('aria-label', 'Hazır istekler'); document.body.append(sl); }
     sl.replaceChildren(...so.map((x, i) => { const r = el('div', 'ki'); r.setAttribute('role', 'option'); r.append(el('b', '', x[0]), el('small', '', x[1])); r.onpointermove = () => si !== i && slMark(i); r.onpointerdown = e => { e.preventDefault(); slRun(i); }; return r; }));
@@ -155,41 +154,76 @@
     const f = flat(s); let out = '', at = 0; for (const m of f.matchAll(RX)) { out += s.slice(at, m.index) + MAP[m[0].replace(/\s+/g, ' ')]; at = m.index + m[0].length; } return (out + s.slice(at)).replace(/(^|[,;\n]\s*)(on the (?:ground floor|upper floors|left|right)) ([^,;\n]+)/g, '$1$3 $2');
   }
   const building_en = b => ({ f: english(b.f, true), m: english(b.m), c: english(b.c), k: b.k });
-  const post = (to, text, act) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, act, at: Date.now() });
+  const post = (to, text, act, sc) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, at: Date.now(), ...(act ? { act } : {}), ...(sc && Object.keys(sc).length ? { sc } : {}) });
   const fenced = (a, t, z) => a + '\n\n```\n' + t + '\n```' + (z ? '\n\n' + z : '');
   const plan = (b, L) => L ? b : building_en(b);
-  async function give(to, job, sc, b) {
-    const S = window.SAHNE, L = S.lang(), n = S.names(sc), head = job === 'doku' ? 'Doku iyileştirme promptu.' : (n.length ? n.join(', ').toLocaleLowerCase('tr').replace(/^./, c => c.toLocaleUpperCase('tr')) : 'Gündüz') + ' promptu hazır.';
-    const tip = job === 'aksam' ? ' SketchUp görseline değil, biten gündüz sonucuna uygula.' : job === 'gunduz' ? ' Bina bilgisini senin yazdıklarından doldurdum, görsele bakmadım.' : '';
-    const end = [job === 'aksam' && 'Binada tuğla, cam korkuluk ya da balkon yoksa o sözcükleri çıkar.', job === 'doku' && (L ? 'YALNIZCA BUNLARI İYİLEŞTİR' : 'IMPROVE ONLY') + ' listesinde bu binada olmayan malzeme varsa sil.', job !== 'doku' && sc.a && sc.a !== 'karsi' && 'Açı ekli görselden farklıysa görünmeyen cepheleri model tahmin eder. Sonucu referansla karşılaştır.'].filter(Boolean).join(' ');
-    await post(to, fenced(head + tip, S.build(job, b && plan(b, L), sc, L, RS.res), end), job === 'gunduz' ? 'bina' : undefined);
+  const night = s => s.t === 'aksam' || s.t === 'gece', cap = x => x.replace(/^./, c => c.toLocaleUpperCase('tr'));
+  /* bitmiş gündüz sonucu: seçili görsel, o değilse en yeni render */
+  const done = () => { const ok = i => i && ['arco', 'gemini', 'diger'].includes(i.kind); return ok(RS.cur) ? RS.cur : [...RS.imgs].reverse().find(ok); };
+  const jobOf = s => (night(s) ? (done() ? 'aksam' : 'dogrudan') : 'gunduz');
+  const spot = p => { const w = window.SAHNE.place(p?.loc), L = window.SAHNE.lang(); return { text: w.text, env: L ? p?.env : english(p?.env) }; };
+  async function give(to, job, sc, b, more = {}) {
+    const S = window.SAHNE, L = S.lang(), p = RS.P.find(x => x.id === to), n = S.names(sc), use = job === 'aksam' || job === 'doku' ? done() : RS.ref, w = spot({ ...p, ...(more.loc ? { loc: more.loc } : {}) });
+    let text = S.build(job, b && plan(b, L), sc, L, RS.res, w), extra = '';
+    if (more.rest && RS.ai && more.on) {
+      const a = await RS.ask(to, 'Mimari render promptu düzenleyen bir yardımcısın. Yalnızca istenen düzeltmeyi yap.', 'HAZIR PROMPT:\n```\n' + text + '\n```\n\nKULLANICININ EK İSTEĞİ: ' + more.rest + '\n\nPromptu bu isteğe göre düzenle. İsteğin dokunmadığı her satırı aynen bırak, dili değiştirme. Yalnızca düzenlenmiş promptun tamamını tek bir kod bloğunda ver, başka bir şey yazma.', [], 'İsteğini prompta işliyor');
+      const m = a && /```[^\n]*\n([\s\S]*?)```/.exec(a)?.[1]?.trim(); if (m && m.length > text.length * .6) text = m; else extra = 'Ek isteğin prompta işlenemedi, promptun sonuna kendin ekle: ' + more.rest;
+    } else if (more.rest) extra = 'Ek isteğini promptun sonuna kendin ekle: ' + more.rest;
+    const head = (job === 'doku' ? 'Doku iyileştirme' : cap((n.length ? n.join(', ') : 'Gündüz').toLocaleLowerCase('tr'))) + ' promptu hazır.' + (use ? ` "${use.label}" görseliyle birlikte kullan.` : job === 'aksam' ? ' Biten gündüz sonucuna uygula.' : '');
+    const end = [extra, w.text && (job === 'gunduz' || job === 'dogrudan') && 'Konum prompta girdi: ' + w.text + '.', job === 'aksam' && 'Binada tuğla, cam korkuluk ya da balkon yoksa o sözcükleri çıkar.', job === 'doku' && (L ? 'YALNIZCA BUNLARI İYİLEŞTİR' : 'IMPROVE ONLY') + ' listesinde bu binada olmayan malzeme varsa sil.', job !== 'doku' && sc.a && sc.a !== 'karsi' && 'Açı görselden farklıysa görünmeyen cepheleri model tahmin eder. Sonucu referansla karşılaştır.'].filter(Boolean).join(' ');
+    await post(to, fenced(head, text, end), job === 'gunduz' || job === 'dogrudan' ? 'bina' : undefined, sc); RS.db.doc('projects/' + to).update({ sahne: sc }).catch(console.error);
   }
-  function building(to, sc = window.SAHNE.get()) {
+  function building(to, sc = window.SAHNE.get(), more) {
     const p = RS.P.find(x => x.id === to), b = p?.bina || {}; $('fn').hidden = true; $('fb').hidden = false; $('b_f').value = b.f || ''; $('b_m').value = b.m || ''; $('b_c').value = b.c || ''; $('b_k').checked = !!b.k;
     const show = () => { const e = plan({ f: $('b_f').value, m: $('b_m').value, c: $('b_c').value }, window.SAHNE.lang()), t = [e.f, e.m, e.c].map(x => x.trim().replace(/\s*\n\s*/g, ', ')).filter(Boolean).join('. '); $('b_o').textContent = t && 'Prompta girecek: ' + t; $('b_o').hidden = !t; };
     for (const i of ['b_f', 'b_m', 'b_c']) $(i).oninput = show; show();
     $('b_x').onclick = () => $('dn').close();
-    $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await give(to, 'gunduz', ['aksam', 'gece'].includes(sc.t) ? { ...sc, t: undefined } : sc, v); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
+    $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await give(to, night(sc) ? 'dogrudan' : 'gunduz', sc, v, more); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
     $('dn').showModal();
+  }
+  /* binayı görselden okur: kat, malzeme, arabalar. Sonuç projede durur, aynı görsele bir daha bakılmaz */
+  async function look(to, img, L) {
+    const d = L ? 'Türkçe' : 'İngilizce', a = await RS.ask(to, 'Mimari görsel okuyan bir yardımcısın. Yalnızca gerçekten gördüğünü yaz.', `Ekli SketchUp ya da 3D bina görseline bak. Yalnızca şu JSON'u döndür, başka bir şey yazma:
+{"f":"kat sayısı","m":"cephedeki her malzemenin rengi ve yeri","c":["her araba için renk, marka ve model, görseldeki yeri"],"k":false}
+Kurallar: f, m ve c değerlerini ${d} yaz. f örneği: ${L ? '"zemin + 5 kat"' : '"ground floor + 5 upper floors"'}. m tek satır olsun; duvar, pencere çerçevesi, korkuluk, balkon, döşeme kenarı, saçak ve çatıyı görünüyorsa yaz. Arabaları olduğu gibi say; modelden emin değilsen ${L ? '"beyaz SUV, görseldekiyle aynı tasarım"' : '"white SUV, same design as in the image"'} gibi yaz; araba yoksa c boş dizi olsun. Köşeden bakılıyorsa k true olsun. Görünmeyeni yazma.`, [img], 'Binayı görselden okuyor');
+    if (a == null) return null;
+    try { const j = JSON.parse(/\{[\s\S]*\}/.exec(a)[0]), one = x => String(x ?? '').replace(/\s+/g, ' ').trim(), b = { f: one(j.f), m: one(j.m), c: (Array.isArray(j.c) ? j.c : []).map(one).filter(Boolean).join('\n'), k: j.k === true, img: img.id, l: L ? 'tr' : 'en' }; if (!b.f || !b.m) throw Error('eksik'); await RS.db.doc('projects/' + to).update({ bina: b }); return b; } catch (e) { console.error(e); return undefined; }
+  }
+  const connected = async () => RS.ai && (!window.studyo || (await window.studyo.account.get()).ai.connected);
+  /* sahne komutları: zaman, mevsim, hava ve kamera bölümlerini her zaman program kurar. İşlendiyse true */
+  async function scene(text, to) {
+    const S = window.SAHNE, x = S.parse(text), t = low(text), change = /degistir|duzelt|yerine|karsilastir|fark/.test(t); let sc = x.s, rest = x.rest, doku = x.doku;
+    const loc = await S.adopt(to, x.loc);
+    if (!x.n) {
+      if (change || !/prompt|hazirla|olustur/.test(t)) return false;
+      sc = S.read(t, {}); doku = /doku|kalite|iyilestir/.test(t); if (!doku && !S.any(sc)) { if (!/^\W*prompt\W*(u|unu)?\W*(olustur|hazirla)?\W*$/.test(t)) return false; } rest = text.length > 70 ? text : '';
+    }
+    if (x.loc && !S.any(sc) && !doku && !rest && !/prompt oluştur/i.test(text)) { const w = S.place(x.loc); await post(to, w.bad ? 'Bu kısa bağlantının içinde yer bilgisi yok. Adresi ya da koordinatı yaz.' : 'Konum kaydedildi: ' + w.text + '. Sonraki promptlara girecek.'); return true; }
+    const on = await connected(), more = { rest, on, loc };
+    if (doku) { await give(to, 'doku', sc, null, more); return true; }
+    const job = jobOf(sc); if (job === 'aksam') { await give(to, job, sc, null, more); return true; }
+    const p = RS.P.find(y => y.id === to), ref = RS.ref || RS.cur, L = S.lang(); let b = p?.bina;
+    const good = b?.f && b.m && (!b.img || !ref || b.img === ref.id) && (!b.l || b.l === (L ? 'tr' : 'en'));
+    if (!good) {
+      if (!on) { building(to, sc, more); return true; }
+      if (!ref) { await post(to, 'Önce + ile SketchUp görselini ekle, sonra aynı komutu gönder. Görsel yoksa /bina yazıp bilgiyi kendin de girebilirsin.', undefined); return true; }
+      const got = await look(to, ref, L); if (got === null) return true; if (!got) { RS.note('Bina görselden okunamadı. Bilgiyi kendin gir.'); building(to, sc, more); return true; } b = got;
+    }
+    await give(to, job, sc, b, more); return true;
   }
   async function keyless(text, to) {
     if (!window.studyo || (await window.studyo.account.get()).ai.connected) return false;
-    const S = window.SAHNE, t = low(text), p = RS.P.find(x => x.id === to), own = (await S.adopt(to)) || S.get(), auto = text.endsWith(' için promptu hazırla'), sc = auto ? own : S.read(t, own), change = /degistir|duzelt|yerine|karsilastir|fark/.test(t);
-    const job = change ? '' : /doku|kalite|iyilestir/.test(t) ? 'doku' : /prompt|hazirla/.test(t) || S.any(S.read(t, {})) ? (sc.t === 'aksam' || sc.t === 'gece' ? 'aksam' : 'gunduz') : '';
-    if (job === 'gunduz') { if (p?.bina?.f && p.bina.m) await give(to, job, sc, p.bina); else building(to, sc); }
-    else if (job) await give(to, job, sc);
-    else await post(to, 'Bunu anahtarsız yanıtlayamam. Ayarlar, Hesaplar sayfasından Gemini, ChatGPT ya da Claude anahtarını girebilir ya da kendi Claude planınla sorabilirsin: düğmeye basınca soru, proje bilgisi ve prompt kuralları kopyalanır, Claude tarayıcıda açılır. Oraya yapıştır ve görseli ekle.\n\nGündüz, akşam ve doku promptlarını ise burada anahtarsız hazırlıyorum.', 'claude');
-    return true;
+    await post(to, 'Bunu anahtarsız yanıtlayamam. Ayarlar, Hesaplar sayfasından Gemini, ChatGPT ya da Claude anahtarını girebilir ya da kendi Claude planınla sorabilirsin: düğmeye basınca soru, proje bilgisi ve prompt kuralları kopyalanır, Claude tarayıcıda açılır. Oraya yapıştır ve görseli ekle.\n\nZaman, mevsim, hava ve kamera simgeleriyle promptu ise burada anahtarsız hazırlıyorum.', 'claude'); return true;
   }
   /* yanıtın altındaki düğme */
   function acts(L) {
     RS_msgs().forEach((m, i) => { const d = L.children[i]; if (!m.act || !d) return; const b = el('button', 'mb', m.act === 'bina' ? 'Bina bilgisini değiştir' : "Claude'da sor"); b.type = 'button';
-      b.onclick = m.act === 'bina' ? () => building(RS.pid) : async () => { const q = RS.msgs.slice(0, i).reverse().find(x => x.role === 'user')?.text || ''; try { await navigator.clipboard.writeText(`Mimari render hazırlıyorum. Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Görseli ekliyorum, önce ona bak. Prompt verirsen aşağıdaki kurallara göre, sonda yazan prompt dilinde ve tek kod bloğunda ver. Açıklaman Türkçe ve kısa olsun.\n\nİSTEĞİM:\n${q}\n\nKURALLAR:\n${RS.SKILL}\n\n${window.SAHNE.rules()}`); } catch { return RS.note('Kopyalanamadı.'); } RS.note('Kopyalandı. Claude açılınca yapıştır.'); window.open('https://claude.ai/new'); };
+      b.onclick = m.act === 'bina' ? () => building(RS.pid, { ...(m.sc || {}) }) : async () => { const q = RS.msgs.slice(0, i).reverse().find(x => x.role === 'user')?.text || ''; try { await navigator.clipboard.writeText(`Mimari render hazırlıyorum. Proje: ${RS.proj?.name || ''}. Çevre: ${RS.proj?.env || 'belirtilmedi'}. Konum: ${window.SAHNE.place(RS.proj?.loc).text || 'belirtilmedi'}. Görseli ekliyorum, önce ona bak. Prompt verirsen aşağıdaki kurallara göre, sonda yazan prompt dilinde ve tek kod bloğunda ver. Açıklaman Türkçe ve kısa olsun.\n\nİSTEĞİM:\n${q}\n\nKURALLAR:\n${RS.SKILL}\n\n${window.SAHNE.rules()}`); } catch { return RS.note('Kopyalanamadı.'); } RS.note('Kopyalandı. Claude açılınca yapıştır.'); window.open('https://claude.ai/new'); };
       d.append(b); });
   }
   const RS_msgs = () => window.RS?.msgs || [];
 
-  window.EK = { palette, keyless, english, log: L => { acts(L); log(L); } };
+  window.EK = { palette, keyless, scene, english, log: L => { acts(L); log(L); } };
   $('ara').onclick = e => { e.stopPropagation(); palette(); }; $('ara').title = 'Ara (' + M + 'K)';
   $('msg').addEventListener('input', slash); $('msg').addEventListener('blur', slShut); addEventListener('resize', slShut);
   $('msg').addEventListener('keydown', e => { if (!sl) return; const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) slMark(si + d); else if (e.key === 'Enter' || e.key === 'Tab') slRun(si); else if (e.key === 'Escape') slShut(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);

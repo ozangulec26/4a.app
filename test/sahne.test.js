@@ -20,3 +20,18 @@ test('her zaman, hava, açı ve dil birleşimi eksiksiz prompt verir', () => {
 });
 test('seçim yoksa denenmiş gündüz metni değişmez', () => { const p = load('en').build('gunduz', B, {}, 0, '2K'); assert.match(p, /Around 4:30 pm/); assert.match(p, /straight-on frontal view/); assert.doesNotMatch(p, /WEATHER/); });
 test('dikey kadraj ve çözünürlük doku promptuna girer', () => { const S = load('en'); assert.match(S.build('doku', null, { o: 'dikey' }, 0, '4K'), /9:16 vertical portrait image, 4K resolution/); assert.match(S.build('doku', null, { o: 'kare' }, 1, '2K'), /1:1 kare görsel/); });
+test('komutlar okunur, kalan istek ayrılır', () => {
+  const p = load('en').parse;
+  assert.deepEqual(p('/akşam /ilkbahar prompt oluştur'), { s: { t: 'aksam', m: 'ilkbahar' }, loc: '', doku: false, n: 2, rest: '' });
+  assert.deepEqual(p('/AKŞAM /Kış, /yağmurlu /drone /50mm').s, { t: 'aksam', m: 'kis', w: 'yagmur', a: 'drone', l: '50' });
+  assert.equal(p('/günbatımı cepheyi biraz aç').rest, 'cepheyi biraz aç'); assert.equal(p('7/24 açık /bilinmeyen').n, 0);
+  assert.equal(p('/konum Kartal sahil, 12/3 /gece prompt oluştur').loc, 'Kartal sahil, 12/3'); assert.equal(p('/konum Kartal sahil, 12/3 /gece prompt oluştur').s.t, 'gece'); assert.equal(p('/konum 40.8772, 29.2351').loc, '40.8772, 29.2351');
+});
+test('konum: adres, koordinat, bağlantı', () => {
+  const p = load('en').place;
+  assert.equal(p('Pendik çarşı, İstanbul').text, 'Pendik çarşı, İstanbul'); assert.equal(p('40,8772 29,2351').text, '40.8772, 29.2351');
+  assert.equal(p('https://www.google.com/maps/place/Pendik+%C3%87ar%C5%9F%C4%B1/@40.8772,29.2351,17z').text, 'Pendik Çarşı, 40.87720, 29.23510'); assert.equal(p('https://maps.app.goo.gl/abc').bad, true); assert.equal(p('').text, '');
+});
+test('akşam doğrudan SketchUp görselinden de kurulur, konum girer', () => {
+  for (const L of [0, 1]) for (const t of ['aksam', 'gece']) { const x = load('en').build('dogrudan', B, { t, m: 'ilkbahar', w: 'yagmur' }, L, '2K', { text: '40.9, 29.2', env: 'Pendik' }); assert.match(x, L ? /GÖKYÜZÜ:[\s\S]*AYDINLATMA:[\s\S]*ATMOSFER:/ : /SKY:[\s\S]*LIGHTING:[\s\S]*ATMOSPHERE:/); assert.doesNotMatch(x, /\nLIGHT:|\nIŞIK:|4:30|16\.30|undefined|\[[A-Z]/); assert.match(x, /40\.9, 29\.2/); assert.match(x, L ? /İlkbahar\./ : /Spring\./); assert.equal((x.match(L ? /HAVA:/g : /WEATHER:/g) || []).length, 1); }
+});

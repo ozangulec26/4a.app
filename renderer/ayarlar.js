@@ -196,7 +196,7 @@
 
   /* ---- kısayollar ---- */
   const M = mac ? '⌘' : 'Ctrl';
-  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Ara', () => window.EK.palette()], ['E', 'Kamera ayarı', () => window.SAHNE.open()], ['J', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
+  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Ara', () => window.EK.palette()], ['E', 'Kamera ayarı', () => window.SAHNE.open()], ['G', 'Konum', () => window.SAHNE.konum()], ['J', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
   $('ks').replaceChildren(...[...KEYS.map(k => [k[1], M, k[0]]), ['Mesajı gönder', 'Enter'], ['Alt satıra geç', 'Shift', 'Enter'], ['Hazır istekler', '/'], ['Büyük görselde yakınlaş', 'Çift tık'], ['Açık pencereyi kapat', 'Esc']].map(([t, ...k]) => { const r = el('div', null, 'kr'), s = el('span'); s.append(...k.map(x => el('kbd', x))); r.append(el('span', t), s); return r; }));
   addEventListener('keydown', e => { if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey) return; const k = KEYS.find(x => x[0].toLowerCase() === e.key.toLowerCase()); if (!k || document.querySelector('dialog[open]:not(#dz,#da,#dn2)')) return; e.preventDefault(); if (k[0] !== ',' && k[0] !== 'I' && $('dz').open) $('dzx').click(); k[2](); });
 

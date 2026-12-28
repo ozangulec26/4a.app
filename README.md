@@ -26,6 +26,8 @@ Masaüstündeki stüdyonun aynısı Claude içinde artifact olarak da çalışı
 ## Hızlı kullanım
 
 - **Sahne simgeleri:** yazma alanının sol üstündeki güneş ve mevsim simgelerinden zaman, mevsim ve hava seçilir, seçim prompta girer.
+- **Komutlar:** simgeler yazma alanına komut yazar, örneğin `/akşam /ilkbahar prompt oluştur`. Aynı komutlar elle de yazılır: `/gündoğumu /sabah /gündüz /günbatımı /akşam /gece`, `/ilkbahar /yaz /sonbahar /kış`, `/yağmursuz /bulutlu /yağmurlu /yağmursonrası /karlı /sisli`, `/drone /kuşbakışı /dikey /50mm`. Yanına yazdığın ek istek prompta işlenir.
+- **Konum:** adres, koordinat ya da harita bağlantısı. `/konum Kartal sahil` diye de yazılır.
 - **Kamera:** açı, uzaklık, kadraj ve lens. Karşıdan, köşeden, alçaktan, drone, kuşbakışı.
 - **Prompt dili:** varsayılan İngilizce, Ayarlar, Render sayfasından Türkçe yapılabilir.
 - **API anahtarı olmadan:** gündüz, akşam ve doku promptları programın içindeki denenmiş metinlerden hazırlanır. Kat, malzeme ve araba bilgisini bir kez girersin. Diğer sorular için **Claude'da sor** düğmesi isteği kopyalar ve claude.ai'yi açar.

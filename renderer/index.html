@@ -614,11 +614,11 @@ ${SKILL}
 ${window.SAHNE.rules()}`;
 const E={bad_key:'API anahtarı kabul edilmedi. Ayarlar, Hesaplar sayfasından yeniden gir.',no_key:'Ayarlar, Hesaplar sayfasından API anahtarını gir.',no_credit:'{} API hesabında kredi yok.',offline:'{} yanıtına ulaşılamadı. İnternet bağlantını kontrol et.',busy:'{} şu an yoğun. Biraz sonra yeniden dene.',not_granted:'{} için izin verilmedi. Mesajın kaydedildi.',rate_limited:'{} kullanım sınırına takıldı. Biraz sonra yeniden dene.',session_expired:'Oturum kapanmış. Yeniden giriş yap.',image_rejected:'Görsel gönderilemedi. Başka bir görsel seç.'},WHO=()=>window.AI?.title||'Claude';
 $('chat').onsubmit=async e=>{e.preventDefault();if(ctl){ctl.abort();return}
-  const t=$('msg').value.trim()||window.SAHNE.text();if(!t||!db)return;if(!pid)try{const n=t.replace(/\s+/g,' ');await fresh(n.length>32?n.slice(0,31).trim()+'…':n)}catch(x){return err(x)}
+  const t=$('msg').value.trim();if(!t||!db)return;if(!pid)try{const n=t.replace(/\s+/g,' ');await fresh(n.length>32?n.slice(0,31).trim()+'…':n)}catch(x){return err(x)}
   if(/^tamam[ ,]*bitti[ .!]*$/i.test(t)&&proj().status!=='done'){$('msg').value='';grow();return finish(proj())}
  const to=pid,hist=msgs.slice(-16).map(m=>({role:m.role==='user'?'user':'assistant',content:(m.text||'(görsel)').slice(0,9000)}));
-  try{await say('user',t)}catch(x){return err(x)}$('msg').value='';grow();
-  if(await window.EK.keyless(t,to))return;
+  try{await say('user',t)}catch(x){return err(x)}$('msg').value='';window.SAHNE.fold();grow();
+  if(await window.EK.scene(t,to)||await window.EK.keyless(t,to))return;
   if(!sample)return note('Mesajın kaydedildi. Claude bu görünümde yanıt veremiyor.');
   ctl=new AbortController();const mine=ctl;sync();live=el('div','m claude');live.append(el('span','wait','Düşünüyor'));drawLog();
   try{const lim=await sample.limits().catch(()=>null),opt={signal:mine.signal,cache:false,onText:({text})=>{if(!live||pid!==to)return;live.replaceChildren(body(text));down()}};let info='';
@@ -628,17 +628,22 @@ $('chat').onsubmit=async e=>{e.preventDefault();if(ctl){ctl.abort();return}
     await db.collection('projects/'+to+'/messages').add({role:'claude',by:WHO(),text:text+(truncated?'\n\n(Yanıt yarıda kesildi.)':''),at:Date.now()});
   }catch(x){live=null;if(x?.code!=='cancelled')note((E[x?.code]||'{} yanıt veremedi. Yeniden dene.').replace('{}',WHO()));if(x?.text&&pid===to)await say('claude',x.text+'\n\n(Yarıda kaldı.)').catch(()=>{})}
   finally{if(ctl===mine)ctl=null;sync();drawLog()}};
+/* programın Claude'a tek iş verdiği sorular: kurallar, soru ve görseller; sohbet geçmişi gitmez */
+const query=async(to,rules,q,A,label)=>{ctl=new AbortController();const mine=ctl;sync();live=el('div','m claude');live.append(el('span','wait',label));drawLog();
+  try{const opt={signal:mine.signal,cache:false,onText(){}};if(A.length)opt.images=await Promise.all(A.map(blob));return (await sample([{role:'user',content:rules},{role:'user',content:q}],opt)).text}
+  catch(x){if(x?.code!=='cancelled')note((E[x?.code]||'{} yanıt veremedi. Yeniden dene.').replace('{}',WHO()));return null}
+  finally{live=null;if(ctl===mine)ctl=null;sync();drawLog()}};
 let dict=null,talk=false;
 function sync(){const w=dict&&!ctl&&!talk&&!$('msg').value.trim(),t=ctl?'Durdur':talk?'Bitir ve gönder':w?'Konuşarak gönder':'Gönder',b=$('send');b.className=ctl?'stop':talk?'talk':w?'wave':'';b.title=t;b.setAttribute('aria-label',t)}
 $('send').onclick=e=>{if(ctl||!dict)return;if(talk){e.preventDefault();dict.stop().catch(()=>{}).then(()=>{talk=false;sync();if($('msg').value.trim())$('chat').requestSubmit()})}
   else if(!$('msg').value.trim()){e.preventDefault();talk=true;sync();dict.start({language:'tr'}).catch(x=>{talk=false;micErr(x)})}};
 const micErr=e=>{if(e.code==='not_granted'||e.code==='unavailable'){$('mic').hidden=true;dict=null}else if(e.code!=='stopped'&&e.code!=='dismissed')note('Mikrofon açılamadı.');sync()};
-const grow=()=>{sync();const m=$('msg');m.style.height='38px';m.style.height=Math.min(140,m.scrollHeight)+'px'};
+const grow=()=>{sync();const m=$('msg');m.style.height='38px';m.style.height=Math.min(140,m.scrollHeight)+'px';window.SAHNE?.draw()};
 $('msg').oninput=()=>{grow();window.claude?.hot?.snapshot(()=>({m:$('msg').value}))};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(window.AYAR?.enter===false?e.metaKey||e.ctrlKey:!e.shiftKey)){e.preventDefault();if(!ctl)$('chat').requestSubmit()}};
 window.claude?.hot?.ready?.(d=>{if(d?.m){$('msg').value=d.m;grow()}});
 
-window.RS={get P(){return P},get msgs(){return msgs},get proj(){return proj()},get res(){return $('res').value},SKILL,rules:()=>RULES(),get pid(){return pid},get imgs(){return imgs},get db(){return db},get cur(){return cur()},get left(){return left(cur())},open,show,note,setLeft:id=>{lid=id;drawPic()},cmp:v=>{cmp=v;drawPic()},type:t=>{$('msg').value=t;grow();$('msg').focus();$('msg').setSelectionRange(t.length,t.length)}};
+window.RS={get P(){return P},get msgs(){return msgs},get proj(){return proj()},get res(){return $('res').value},SKILL,rules:()=>RULES(),get pid(){return pid},get imgs(){return imgs},get db(){return db},get cur(){return cur()},get ref(){return refImg()},ask:query,get ai(){return !!sample},fill:t=>{$('msg').value=t;grow();if(matchMedia('(pointer:fine)').matches){$('msg').focus();$('msg').setSelectionRange(t.length,t.length)}},get left(){return left(cur())},open,show,note,setLeft:id=>{lid=id;drawPic()},cmp:v=>{cmp=v;drawPic()},type:t=>{$('msg').value=t;grow();$('msg').focus();$('msg').setSelectionRange(t.length,t.length)}};
 drawTop();drawPic();
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use('dictation').then(d=>{if(!d)return;const b=$('mic'),m=$('msg');let on=false;b.hidden=false;dict=d;sync();b.onclick=()=>{if(on)d.stop().catch(()=>{});else d.start({language:'tr'}).catch(micErr)};d.onState(({state})=>{on=state!=='idle';b.setAttribute('aria-pressed',on&&!talk);m.placeholder=on?'Dinliyorum…':'';window.SAHNE.draw()});d.onPartial(({text})=>{if(on)m.placeholder=text||'Dinliyorum…'});d.onFinal(({text})=>{m.value+=m.value?text:text.trimStart();grow()})});
