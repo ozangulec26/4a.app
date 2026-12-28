@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Lisansı gereği depoya konmaz; "npm run font" Fontshare'den indirir
+renderer/fonts/Melodrama-Variable.woff2

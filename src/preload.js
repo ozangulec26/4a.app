@@ -1,0 +1,16 @@
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+const call = (name, ...a) => ipcRenderer.invoke(name, ...a);
+contextBridge.exposeInMainWorld('studyo', {
+  platform: process.platform,
+  db: { all: () => call('db:all'), set: (k, v) => call('db:set', k, v), delete: k => call('db:delete', k) },
+  blob: { add: (bytes, type) => call('blob:add', bytes, type), delete: id => call('blob:delete', id) },
+  save: (name, bytes) => call('file:save', name, bytes),
+  account: { get: () => call('account:get'), connect: (k, n) => call('account:connect', k, n), rename: (k, n) => call('account:rename', k, n), onChange: f => ipcRenderer.on('account:change', (_e, a) => f(a)), model: id => call('account:model', id), disconnect: () => call('account:disconnect'), keys: () => call('account:keys') },
+  d5: { open: () => call('d5:open'), logout: () => call('d5:logout') },
+  claude: {
+    send: (id, body) => call('claude:send', id, body),
+    abort: id => call('claude:abort', id),
+    onText: f => ipcRenderer.on('claude:text', (_e, id, text) => f(id, text)),
+  },
+});

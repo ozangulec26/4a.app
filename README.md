@@ -1,0 +1,99 @@
+<p align="center"><img src="docs/aurora.gif" alt="4a.app: Claude ile mimari çizim, D5 Arco ile render" width="100%"></p>
+
+**4a.app**, mimarların 3D modelden bitmiş görsele giden yolunu tek pencerede toplayan bir masaüstü programıdır. Çizimi ve mimari dili **Claude** yürütür, görsel motoru **D5 Arco**'dur. Mac ve Windows'ta çalışır, arayüzü Türkçedir.
+
+> Bu depo erken sürümdür. Bugün neyin çalıştığı ve neyin planlandığı aşağıda ayrı ayrı yazılıdır.
+
+<p align="center"><img src="docs/ekran.jpg" alt="Render Stüdyosu: aurora zemin, hesap paneli ve sohbet" width="92%"></p>
+
+## Neden var?
+
+Bir binanın render'ını almak için genelde dört beş program arasında gidip gelinir. Model SketchUp'ta durur, prompt bir sohbette yazılır, görsel başka yerde üretilir, sonuç bir klasörde kaybolur. Birkaç gün sonra hangi görselin hangi prompt'tan çıktığını kimse hatırlamaz.
+
+Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bir kat eklenir, pencere aralığı kayar, tuğlanın rengi döner. Mimar için bu güzel bir görsel değil, yanlış bir görseldir.
+
+4a.app bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
+
+## Nasıl çalışır?
+
+| Adım | Kim yapar | Ne olur |
+| --- | --- | --- |
+| 1. Model | Sen ve Claude | Binanın 3D modeli hazırlanır, görünüş alınır ve projeye referans olarak eklenir. |
+| 2. Okuma | Claude | Görseldeki kat sayısını, malzemeleri, renkleri, korkulukları ve arabaları okur. |
+| 3. Prompt | Claude | Binayı koruyan, ışığı ve çevreyi tarif eden İngilizce prompt'u tek parça yazar. |
+| 4. Render | D5 Arco | Prompt ve referansla gündüz, akşam ya da doku iyileştirme görselini üretir. |
+| 5. Kontrol | Sen ve Claude | Sonuç referansın üstüne kaydırıcıyla bindirilir, farklar tek tek söylenir. |
+
+### Claude: mimari çizim ve dil
+
+Claude projenin mimari aklıdır. Eklediğin görsele bakar, binayı tarif eder ve denenmiş bir prompt düzenini o binaya göre doldurur. Gündüz, akşam ve doku iyileştirme için ayrı kurallar bilir. Çıktıyı referansla karşılaştırıp kat, pencere, çatı, korkuluk, malzeme ve oran farklarını yazar, düzeltme cümlesini verir.
+
+Hedef bunun ötesi: 3D çizimin kendisini de Claude ile birlikte yapmak. Kütle, kat düzeni ve cephe kararlarının konuşarak modele dönüşmesi yol haritasının merkezinde duruyor.
+
+### D5 Arco: görsel motoru
+
+D5 Arco, D5'in yapay zekâ tasarım aracıdır ve bu programda render motoru olarak konumlanır. Fotogerçekçi ışığı, malzemeyi ve çevreyi o üretir. Model (Seedream, Nano Banana, GPT Image) ve çözünürlük seçimi proje başına saklanır, böylece aynı binanın bütün açıları aynı ayarla alınır.
+
+## Bugün çalışanlar
+
+- **Projeler:** ad, çevre, konum, iş adımı ve sohbet geçmişi
+- **Görseller:** sürükle bırak, kopyala yapıştır, büyütme, indirme
+- **Karşılaştırma:** referans ile çıktı arasında kaydırıcı
+- **Claude sohbeti:** kendi API anahtarınla, görselleri okuyarak. Anahtar yoksa **demo modu** açılır ve hazır bir yanıt gösterir
+- **Hesaplar:** sol üstteki kişi simgesinden Claude ve D5 Arco için giriş ve çıkış
+- **Görünüm:** sekiz canlı zemin (Aurora dahil), on renk takımı, ışığı kıran cam yüzeyler ve hareket bulanıklığı
+
+## Yol haritası
+
+- [ ] D5 Arco'ya programın içinden görsel ve prompt gönderme, sonucu projeye geri alma
+- [ ] Claude ile konuşarak 3D kütle ve cephe çizimi
+- [ ] SketchUp'tan görünüşü tek tuşla alma
+- [ ] Aynı projeyi iki bilgisayarda kullanma
+- [ ] İmzalı kurulum dosyaları ve kendiliğinden güncelleme
+
+D5 girişi şu an D5'in kendi sayfasını programın içinde açar. D5 Arco'nun dışarıya açık bir bağlantı arayüzü bulunana kadar görseller elle taşınır.
+
+## Kurulum
+
+Kurulum dosyaları [Releases](https://github.com/ozangulec26/4a.app/releases) sayfasında yer alır.
+
+| Bilgisayar | Dosya |
+| --- | --- |
+| Mac, Apple çipli (M1 ve sonrası) | `Render-Studyosu-…-arm64.dmg` |
+| Mac, Intel | `Render-Studyosu-…-x64.dmg` |
+| Windows 10 ve 11 | `Render-Studyosu-…-x64.exe` |
+
+Dosyalar henüz ücretli geliştirici sertifikasıyla imzalı değil, bu yüzden ilk açılışta uyarı çıkar. **Mac:** programı açmayı dene, sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç"a bas. **Windows:** "Ek bilgi", ardından "Yine de çalıştır".
+
+## Hesaplar ve gizlilik
+
+- **Claude** bir API anahtarıyla bağlanır. Anahtar [Claude Console](https://platform.claude.com/settings/keys)'dan alınır ve kullandıkça ücretlenir; Claude Pro veya Max aboneliğinden ayrıdır.
+- Anahtar yalnızca senin bilgisayarında, işletim sisteminin anahtar kasasıyla şifrelenerek saklanır. Sohbete, projelere veya bu depoya yazılmaz.
+- **D5** şifreni programa değil, D5'in kendi sayfasına girersin. Program şifreyi görmez.
+- Projeler ve görseller bilgisayarında kalır. Yalnızca Claude'a mesaj gönderdiğinde o sohbet, seçili görsel ve referans görsel Anthropic'e gider.
+
+## Geliştirme
+
+```bash
+npm install
+npm run font     # başlık fontunu Fontshare'den indirir
+npm start
+npm test
+npm run dist:mac # Mac'te dmg
+npm run dist:win # Windows'ta exe
+```
+
+`v1.0.0` gibi bir etiket gönderildiğinde GitHub Actions dmg ve exe dosyalarını üretip Releases sayfasına ekler.
+
+| Yer | İçerik |
+| --- | --- |
+| `src/` | Electron ana süreci, kayıtlar, Claude API bağlantısı |
+| `renderer/index.html` | Arayüz, zeminler ve cam efektleri |
+| `renderer/bridge.js` | Arayüzü bilgisayardaki kayıtlara bağlayan katman |
+| `renderer/account.js` | Hesap paneli |
+
+## Lisanslar
+
+Başlıklarda [Melodrama](https://www.fontshare.com/fonts/melodrama) (ITF Free Font License), metinlerde Source Serif 4 (SIL OFL) kullanılır. Melodrama'nın lisansı font dosyasının depoda paylaşılmasına izin vermediği için derleme sırasında indirilir.
+
+Bu proje bağımsızdır; Anthropic veya D5 ile bir bağlantısı ya da onların onayı yoktur. Claude, Anthropic'in; D5 Render ve D5 Arco, D5'in markasıdır.

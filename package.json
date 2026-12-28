@@ -1,0 +1,28 @@
+{
+  "name": "4a-app",
+  "productName": "Render Stüdyosu",
+  "version": "1.0.0",
+  "description": "Claude ile mimari çizim ve prompt, D5 Arco ile render: mimarlar için masaüstü stüdyosu",
+  "author": "ozangulec26",
+  "homepage": "https://github.com/ozangulec26/4a.app",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "font": "node scripts/font.js",
+    "start": "electron .",
+    "test": "node --test",
+    "dist:mac": "npm run font && electron-builder --mac --publish never",
+    "dist:win": "npm run font && electron-builder --win --publish never"
+  },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "app.fourA.renderstudyosu",
+    "artifactName": "Render-Studyosu-${version}-${arch}.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**", "renderer/**", "licenses/**", "build/icon.png"],
+    "mac": { "category": "public.app-category.graphics-design", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Render Stüdyosu" }
+  }
+}
