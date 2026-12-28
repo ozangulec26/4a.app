@@ -16,7 +16,7 @@
   function apply(cam) {
     const s = root.style, put = (k, v) => (v ? s.setProperty(k, v) : s.removeProperty(k));
     put('--head', A.head && stack(A.head, true)); put('--serif', A.body && stack(A.body));
-    s.setProperty('--hw', A.hw); s.setProperty('--fw', A.fw); s.setProperty('--fz', A.fz / 100); s.setProperty('--cb', A.cb / 100);
+    s.setProperty('--hw', A.hw); s.setProperty('--fw', A.fw); s.setProperty('--fz', A.fz / 100); s.setProperty('--cb', A.cb / 100); s.setProperty('--ct', A.ct);
     if (cam) dispatchEvent(new Event('ayarcam'));
   }
   const set = (k, v, cam) => { A[k] = v; apply(cam); marks(); save(); };
@@ -134,7 +134,7 @@
     for (const s of document.querySelectorAll('#dz .seg[data-k]')) for (const b of s.children) b.setAttribute('aria-pressed', String(A[s.dataset.k]) === b.dataset.v);
     for (const s of document.querySelectorAll('#dz .sw[data-k]')) s.setAttribute('aria-checked', !!A[s.dataset.k]);
     for (const [id, k] of [['f_head', 'head'], ['f_body', 'body']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.on === A[k]);
-    for (const b of $('a_model').children) b.setAttribute('aria-pressed', b.textContent === (A.model || window.RMODELS?.[0]));
+    if (window.pickText) window.pickText($('a_pick'), A.model || window.RMODELS[0], A.res);
     if (document.activeElement !== $('a_note')) $('a_note').value = A.note;
   }
   for (const s of document.querySelectorAll('#dz .seg[data-k]')) s.onclick = e => { const v = e.target.dataset.v; if (v) set(s.dataset.k, s.dataset.k === 'fps' ? +v : v); };
@@ -187,7 +187,7 @@
 
   /* ---- kısayollar ---- */
   const M = mac ? '⌘' : 'Ctrl';
-  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
+  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
   $('ks').replaceChildren(...[...KEYS.map(k => [k[1], M, k[0]]), ['Mesajı gönder', 'Enter'], ['Alt satıra geç', 'Shift', 'Enter'], ['Açık pencereyi kapat', 'Esc']].map(([t, ...k]) => { const r = el('div', null, 'kr'), s = el('span'); s.append(...k.map(x => el('kbd', x))); r.append(el('span', t), s); return r; }));
   addEventListener('keydown', e => { if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey) return; const k = KEYS.find(x => x[0].toLowerCase() === e.key.toLowerCase()); if (!k || document.querySelector('dialog[open]:not(#dz,#da,#dn2)')) return; e.preventDefault(); if (k[0] !== ',' && k[0] !== 'I' && $('dz').open) $('dzx').click(); k[2](); });
 
@@ -202,11 +202,10 @@
     $('sv').replaceChildren(row('Sürüm ' + ver, state || 'Kurulu olan sürüm.', [look]), row('Kendiliğinden güncelle', p.canUpdate ? 'Açılışta yeni sürüme bakar, indirir ve sonraki açılışta kurar.' : 'Bu kurulum türünde kapalı.', [sw]), note, row('GitHub', 'Kaynak kod, kurulum dosyaları ve lisanslar.', [web('Depo', ''), web('Sürümler', '/releases'), web('Lisanslar', '/tree/main/licenses')]));
   }
 
-  $('a_model').replaceChildren();
+  $('a_pick').onclick = () => window.modelMenu($('a_pick'), null, () => [A.model || window.RMODELS[0], A.res], (m, q) => { A.model = m; set('res', q); });
   (async () => {
     ver = await host.version();
     const d = await host.db.all(); for (const k of Object.keys(FIRST)) if (d['settings/arayuz']?.[k] !== undefined && typeof d['settings/arayuz'][k] === typeof FIRST[k]) A[k] = d['settings/arayuz'][k];
-    $('a_model').replaceChildren(...(window.RMODELS || []).map(m => btn(m, () => set('model', m), '')));
     apply(true); fonts(); accounts(await host.account.get());
   })();
   addEventListener('gsync', () => { const d = getComputedStyle($('dzq').children[8] || root); $('dz').style.setProperty('--pal', d.backgroundImage); });
