@@ -14,6 +14,14 @@ Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bi
 
 4a.render bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
 
+## Hızlı kullanım
+
+- **Ara (⌘K / Ctrl K):** proje, eski prompt, görsel ve ayar tek kutudan bulunur. Eski bir promptun üstünde Enter onu kopyalar.
+- **Değişenler:** yeni promptun bir öncekinden farkı renkli görünür.
+- **Hazır istekler:** yazma alanına `/` yaz. Kendi isteklerini Ayarlar, Render sayfasından ekleyebilirsin.
+- **Karşılaştırma:** projedeki herhangi iki görsel yan yana gelir, sonuç tek görsel olarak iner.
+- **Yakınlaştırma:** büyük görselde çift tık, iki parmak ya da `+` ve `-` tuşları.
+
 ## Nasıl çalışır?
 
 | Adım | Kim yapar | Ne olur |

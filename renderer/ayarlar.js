@@ -8,7 +8,7 @@
   const fmt = b => (b >= 1e9 ? nf(2).format(b / 1e9) + ' GB' : b >= 1e6 ? nf(1).format(b / 1e6) + ' MB' : b >= 1e3 ? nf(0).format(b / 1e3) + ' KB' : b + ' B');
 
   /* ---- kayıt ---- */
-  const FIRST = { head: '', body: '', hw: 600, fw: 700, fz: 100, cb: 100, ct: 1, fps: 30, freeze: false, model: '', res: '2K', note: '', enter: true };
+  const FIRST = { head: '', body: '', hw: 600, fw: 700, fz: 100, cb: 100, ct: 1, fps: 30, freeze: false, model: '', res: '2K', note: '', slash: '', enter: true };
   const A = window.AYAR = { ...FIRST };
   let timer = 0;
   const save = () => { clearTimeout(timer); timer = setTimeout(() => host.db.set('settings/arayuz', { ...A }).catch(console.error), 250); };
@@ -136,10 +136,12 @@
     for (const [id, k] of [['f_head', 'head'], ['f_body', 'body']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.on === A[k]);
     if (window.pickText) window.pickText($('a_pick'), A.model || window.RMODELS[0], A.res);
     if (document.activeElement !== $('a_note')) $('a_note').value = A.note;
+    if (document.activeElement !== $('a_slash')) $('a_slash').value = A.slash;
   }
   for (const s of document.querySelectorAll('#dz .seg[data-k]')) s.onclick = e => { const v = e.target.dataset.v; if (v) set(s.dataset.k, s.dataset.k === 'fps' ? +v : v); };
   for (const s of document.querySelectorAll('#dz .sw[data-k]')) s.onclick = () => set(s.dataset.k, !A[s.dataset.k]);
   $('a_note').oninput = e => set('note', e.target.value);
+  $('a_slash').oninput = e => set('slash', e.target.value);
 
   /* ---- genel ---- */
   const prefs = p => { for (const s of document.querySelectorAll('#dz .sw[data-m]')) s.setAttribute('aria-checked', !!p[s.dataset.m]); return p; };
@@ -150,7 +152,7 @@
   let sure = 0;
   $('sifir').onclick = e => {
     if (Date.now() - sure > 4000) { sure = Date.now(); e.target.textContent = 'Emin misin?'; setTimeout(() => { e.target.textContent = 'Sıfırla'; }, 4000); return; }
-    sure = 0; Object.assign(A, { ...FIRST, model: A.model, res: A.res, note: A.note, enter: A.enter }); apply(true); marks(); save(); dispatchEvent(new Event('ayarsifir')); dispatchEvent(new Event('ayarui')); e.target.textContent = 'Sıfırlandı';
+    sure = 0; Object.assign(A, { ...FIRST, model: A.model, res: A.res, note: A.note, slash: A.slash, enter: A.enter }); apply(true); marks(); save(); dispatchEvent(new Event('ayarsifir')); dispatchEvent(new Event('ayarui')); e.target.textContent = 'Sıfırlandı';
   };
 
   /* ---- önbellek ---- */
@@ -187,8 +189,8 @@
 
   /* ---- kısayollar ---- */
   const M = mac ? '⌘' : 'Ctrl';
-  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
-  $('ks').replaceChildren(...[...KEYS.map(k => [k[1], M, k[0]]), ['Mesajı gönder', 'Enter'], ['Alt satıra geç', 'Shift', 'Enter'], ['Açık pencereyi kapat', 'Esc']].map(([t, ...k]) => { const r = el('div', null, 'kr'), s = el('span'); s.append(...k.map(x => el('kbd', x))); r.append(el('span', t), s); return r; }));
+  const KEYS = [[',', 'Ayarları aç', () => $('bgo').click()], ['N', 'Yeni proje', () => $('new').click()], ['P', 'Projeler', () => $('menu').click()], ['U', 'Görsel ekle', () => $('clip').click()], ['K', 'Ara', () => window.EK.palette()], ['J', 'Render modelini seç', () => $('pick').hidden || $('pick').click()], ['L', 'Yazma alanına geç', () => $('msg').focus()], ['I', 'Hesaplar', () => go('hesap')]];
+  $('ks').replaceChildren(...[...KEYS.map(k => [k[1], M, k[0]]), ['Mesajı gönder', 'Enter'], ['Alt satıra geç', 'Shift', 'Enter'], ['Hazır istekler', '/'], ['Büyük görselde yakınlaş', 'Çift tık'], ['Açık pencereyi kapat', 'Esc']].map(([t, ...k]) => { const r = el('div', null, 'kr'), s = el('span'); s.append(...k.map(x => el('kbd', x))); r.append(el('span', t), s); return r; }));
   addEventListener('keydown', e => { if (!(mac ? e.metaKey : e.ctrlKey) || e.altKey || e.shiftKey) return; const k = KEYS.find(x => x[0].toLowerCase() === e.key.toLowerCase()); if (!k || document.querySelector('dialog[open]:not(#dz,#da,#dn2)')) return; e.preventDefault(); if (k[0] !== ',' && k[0] !== 'I' && $('dz').open) $('dzx').click(); k[2](); });
 
   /* ---- güncelleme ---- */
@@ -203,6 +205,7 @@
   }
 
   $('a_pick').onclick = () => window.modelMenu($('a_pick'), null, () => [A.model || window.RMODELS[0], A.res], (m, q) => { A.model = m; set('res', q); });
+  window.AYAR_KEYS = KEYS; window.AYAR_AC = p => { if (!$('dz').open) $('bgo').click(); open(p, true); };
   (async () => {
     ver = await host.version();
     const d = await host.db.all(); for (const k of Object.keys(FIRST)) if (d['settings/arayuz']?.[k] !== undefined && typeof d['settings/arayuz'][k] === typeof FIRST[k]) A[k] = d['settings/arayuz'][k];
