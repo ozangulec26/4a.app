@@ -73,7 +73,7 @@ function createWindow() {
   const mac = process.platform === 'darwin';
   win = new BrowserWindow({
     width: 1320, height: 880, minWidth: 420, minHeight: 620, backgroundColor: '#0b0d12', title: 'Render Stüdyosu', show: false,
-    ...(mac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 25 } } : { autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png') }),
+    ...(mac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } } : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#090a0d', symbolColor: '#ffffff', height: 38 }, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png') }),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   win.once('ready-to-show', () => win.show());
