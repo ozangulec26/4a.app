@@ -102,7 +102,7 @@
   function fonts() {
     for (const [id, key, def] of [['f_head', 'head', 'Melodrama'], ['f_body', 'body', 'Source Serif 4']]) {
       const list = [...FONTS, ...mine]; if (A[key] && !list.includes(A[key])) list.push(A[key]);
-      $(id).replaceChildren(...list.map(f => { const b = btn('', () => set(key, f === def ? '' : f), ''), i = el('i', 'Ağış'); i.style.fontFamily = stack(f); b.append(i, el('span', f)); b.title = f; b.dataset.f = f; b.dataset.on = f === def ? '' : f; return b; }));
+      $(id).classList.toggle('many', list.length > 12); $(id).replaceChildren(...list.map(f => { const b = btn('', () => set(key, f === def ? '' : f), ''), i = el('i', 'Ağış'); i.style.fontFamily = stack(f); b.append(i, el('span', f)); b.title = f; b.dataset.f = f; b.dataset.on = f === def ? '' : f; return b; }));
     }
     marks();
   }
