@@ -146,11 +146,27 @@
     if (b.k) t = t.replace(/straight-on frontal view, building centered in the frame, human eye level \(1\.65 m\), 35mm lens, perfectly vertical lines, no distortion\./, 'keep the original camera position and the same corner view, building centered in the frame, 35mm lens, perfectly vertical lines, no distortion.');
     return t;
   }
+  /* bina bilgisindeki Türkçe sözcükler: uzun kalıplar önce, bilinmeyen sözcük olduğu gibi kalır */
+  const TR = Object.entries({
+    'zemin kat': 'ground floor', 'cephe paneli': 'wall panels', 'cephe kaplamasi': 'facade cladding', 'dis cephe': 'facade', 'yan cephe': 'side facade', 'on cephe': 'front facade', 'pencere cercevesi': 'window frames', 'pencere cerceveleri': 'window frames', 'pencere dogramasi': 'window frames', 'cam korkuluk': 'clear glass railings', 'metal korkuluk': 'metal railings', 'ferforje korkuluk': 'wrought iron railings', 'cam balkon': 'glazed balconies', 'balkon duvari': 'balcony walls', 'balkon duvarlari': 'balcony walls', 'cati kiremidi': 'roof tiles', 'dogal tas': 'natural stone', 'tas kaplama': 'stone cladding', 'ahsap kaplama': 'wood cladding', 'brut beton': 'exposed concrete', 'kompozit panel': 'composite panels', 'giris kapisi': 'entrance door', 'sol on': 'front left', 'sag on': 'front right', 'sol arka': 'back left', 'sag arka': 'back right', 'sol tarafta': 'on the left', 'sag tarafta': 'on the right', 'binanin onunde': 'in front of the building', 'acik gri': 'light grey', 'koyu gri': 'dark grey', 'acik kahverengi': 'light brown', 'koyu kahverengi': 'dark brown', 'koyu mavi': 'dark blue', 'kirik beyaz': 'off-white', 'fume cam': 'tinted glass',
+    beyaz: 'white', siyah: 'black', gri: 'grey', krem: 'cream', bej: 'beige', kahverengi: 'brown', antrasit: 'anthracite', kirmizi: 'red', mavi: 'blue', lacivert: 'navy blue', yesil: 'green', sari: 'yellow', turuncu: 'orange', bordo: 'burgundy', gumus: 'silver', tugla: 'brick', tas: 'stone', traverten: 'travertine', mermer: 'marble', granit: 'granite', ahsap: 'wood', beton: 'concrete', siva: 'render', aluminyum: 'aluminium', metal: 'metal', cam: 'glass', seramik: 'ceramic', korkuluk: 'railings', korkuluklar: 'railings', pencere: 'windows', pencereler: 'windows', cerceve: 'frames', cerceveler: 'frames', cati: 'roof', sacak: 'eaves', balkon: 'balconies', balkonlar: 'balconies', kapi: 'door', panel: 'panels', kaplama: 'cladding', kiremit: 'roof tiles', cephe: 'facade', mat: 'matte', parlak: 'glossy', acik: 'light', koyu: 'dark', ve: 'and', sol: 'left', sag: 'right', solda: 'on the left', sagda: 'on the right', ortada: 'in the middle', onde: 'in front', arkada: 'at the back', araba: 'car', arac: 'car', cip: 'SUV', kamyonet: 'pickup truck', minibus: 'minivan',
+    'zemin katta': 'on the ground floor', 'ust katlarda': 'on the upper floors', 'ust katlar': 'upper floors', 'cati kati': 'penthouse floor', 'bodrum kat': 'basement floor', bodrum: 'basement floor', zemin: 'ground floor',
+  }).sort((a, b) => b[0].length - a[0].length);
+  /* harf sayısı değişmeden sadeleştirir, böylece yerler asıl metinle aynı kalır */
+  const flat = s => [...s].map(c => { const x = low(c); return x.length === c.length ? x : c; }).join('');
+  const RX = new RegExp('(?<![\\p{L}\\p{N}])(?:' + TR.map(x => x[0].replace(/ /g, '\\s+')).join('|') + ')(?![\\p{L}\\p{N}])', 'gu'), MAP = Object.fromEntries(TR);
+  function english(s, floors) {
+    s = String(s || '').normalize('NFC'); if (floors) s = s.replace(/(\d+)\s*(?:normal\s+)?kat(?:lı|li)?(?!\p{L})/giu, (_, n) => n + (/zemin|\+/i.test(s) ? ' upper' : '') + (n === '1' ? ' floor' : ' floors'));
+    const f = flat(s); let out = '', at = 0; for (const m of f.matchAll(RX)) { out += s.slice(at, m.index) + MAP[m[0].replace(/\s+/g, ' ')]; at = m.index + m[0].length; } return (out + s.slice(at)).replace(/(^|[,;\n]\s*)(on the (?:ground floor|upper floors|left|right)) ([^,;\n]+)/g, '$1$3 $2');
+  }
+  const building_en = b => ({ f: english(b.f, true), m: english(b.m), c: english(b.c), k: b.k });
   const post = (to, text, act) => RS.db.collection('projects/' + to + '/messages').add({ role: 'claude', text, act, at: Date.now() });
   const fenced = (a, t, z) => a + '\n\n```\n' + t + '\n```' + (z ? '\n\n' + z : '');
-  const giveDay = (to, b) => post(to, fenced('Gündüz promptu hazır. Bina bilgisini senin yazdığın gibi yerleştirdim, görsele bakmadım.', dayPrompt(b)), 'bina');
+  const giveDay = (to, b) => post(to, fenced('Gündüz promptu hazır. Bina bilgisini senin yazdıklarından doldurdum, görsele bakmadım.', dayPrompt(building_en(b))), 'bina');
   function building(to) {
     const p = RS.P.find(x => x.id === to), b = p?.bina || {}; $('fn').hidden = true; $('fb').hidden = false; $('b_f').value = b.f || ''; $('b_m').value = b.m || ''; $('b_c').value = b.c || ''; $('b_k').checked = !!b.k;
+    const show = () => { const e = building_en({ f: $('b_f').value, m: $('b_m').value, c: $('b_c').value }), t = [e.f, e.m, e.c].map(x => x.trim().replace(/\s*\n\s*/g, ', ')).filter(Boolean).join('. '); $('b_o').textContent = t && 'Prompta girecek: ' + t; $('b_o').hidden = !t; };
+    for (const i of ['b_f', 'b_m', 'b_c']) $(i).oninput = show; show();
     $('b_x').onclick = () => $('dn').close();
     $('fb').onsubmit = async () => { const v = { f: $('b_f').value.trim(), m: $('b_m').value.trim(), c: $('b_c').value.trim(), k: $('b_k').checked }; try { await RS.db.doc('projects/' + to).update({ bina: v }); await giveDay(to, v); } catch (e) { console.error(e); RS.note('Kaydedilemedi. Yeniden dene.'); } };
     $('dn').showModal();
@@ -172,7 +188,7 @@
   }
   const RS_msgs = () => window.RS?.msgs || [];
 
-  window.EK = { palette, keyless, log: L => { acts(L); log(L); } };
+  window.EK = { palette, keyless, english, log: L => { acts(L); log(L); } };
   $('ara').onclick = e => { e.stopPropagation(); palette(); }; $('ara').title = 'Ara (' + M + 'K)';
   $('msg').addEventListener('input', slash); $('msg').addEventListener('blur', slShut); addEventListener('resize', slShut);
   $('msg').addEventListener('keydown', e => { if (!sl) return; const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) slMark(si + d); else if (e.key === 'Enter' || e.key === 'Tab') slRun(si); else if (e.key === 'Escape') slShut(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
