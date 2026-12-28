@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { Store } = require('./store');
-const { streamMessage, listModels } = require('./claude');
+const { listModels, streamMessage } = require('./claude');
+const { Updater } = require('./updater');
 
 const ROOT = path.join(__dirname, '..', 'renderer');
 const D5_URL = 'https://myspace.d5render.com/login';
@@ -179,8 +180,14 @@ function wire() {
   handle('claude:abort', id => running.get(id)?.abort());
 }
 
-app.whenReady().then(() => {
+/* Taşınabilir exe kendini değiştiremez; o sürümde güncelleme kapalıdır */
+const canUpdate = app.isPackaged && process.platform !== 'linux' && !process.env.PORTABLE_EXECUTABLE_FILE;
+async function relaunch() { if (process.platform === 'darwin') app.relaunch(); app.exit(0); }
+
+app.whenReady().then(async () => {
   const data = app.getPath('userData');
+  const updater = canUpdate ? new Updater({ dir: path.join(data, 'guncelleme'), version: app.getVersion(), fetch: fetchNet }) : null;
+  if (updater && await updater.install().catch(() => false)) return relaunch();
   blobs = path.join(data, 'gorseller');
   fs.mkdirSync(blobs, { recursive: true });
   store = new Store(path.join(data, 'projeler.json'));
@@ -188,6 +195,11 @@ app.whenReady().then(() => {
   protocol.handle('studyo', serve);
   for (const s of [session.defaultSession, session.fromPartition('persist:d5')]) { s.setSpellCheckerEnabled(false); s.setPermissionRequestHandler((_w, p, cb) => cb(p === 'clipboard-sanitized-write' || p === 'fullscreen')); }
   wire(); menu(); createWindow();
+  handle('update:apply', async () => { if (updater && await updater.install()) await relaunch(); });
+  if (updater) {
+    const say = (state, x) => win?.webContents.send('update:state', state, x);
+    updater.check(p => say('indiriliyor', p)).then(v => { if (v) say('hazir', v); }).catch(e => { console.warn(e.message); say('yok'); });
+  }
   app.on('activate', () => { if (!win) createWindow(); });
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

@@ -49,7 +49,7 @@ D5 Arco, D5'in yapay zekâ tasarım aracıdır ve bu programda render motoru ola
 - [ ] Claude ile konuşarak 3D kütle ve cephe çizimi
 - [ ] SketchUp'tan görünüşü tek tuşla alma
 - [ ] Aynı projeyi iki bilgisayarda kullanma
-- [ ] İmzalı kurulum dosyaları ve kendiliğinden güncelleme
+- [ ] İmzalı kurulum dosyaları
 
 D5 girişi şu an D5'in kendi sayfasını programın içinde açar. D5 Arco'nun dışarıya açık bir bağlantı arayüzü bulunana kadar görseller elle taşınır.
 
@@ -64,6 +64,8 @@ Kurulum dosyaları [Releases](https://github.com/ozangulec26/4a.app/releases) sa
 | Windows 10 ve 11 | `4a.render-…-x64.exe` |
 
 Dosyalar henüz ücretli geliştirici sertifikasıyla imzalı değil, bu yüzden ilk açılışta uyarı çıkar. **Mac:** programı açmayı dene, sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç"a bas. **Windows:** "Ek bilgi", ardından "Yine de çalıştır".
+
+Program her açılışta bu sayfadaki son sürüme bakar. Yeni sürüm varsa arka planda indirir, dosyanın özetini doğrular ve kurar; istersen üst bardan hemen, istersen bir sonraki açılışta.
 
 ## Hesaplar ve gizlilik
 

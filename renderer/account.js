@@ -76,6 +76,9 @@
   $('d5in').onclick = () => { host.d5.open(); say('D5\'in kendi sayfası açıldı. Şifreni yalnızca orada gir.'); };
   $('d5out').onclick = async () => { draw(await host.d5.logout()); say('D5 oturumu bu programdan silindi.'); };
   host.account.onChange(draw);
+  /* güncelleme kendiliğinden iner; hazır olunca hemen ya da sonraki açılışta kurulur */
+  host.update.onState((state, x) => { const b = $('upd'); b.hidden = state === 'yok'; b.disabled = state !== 'hazir'; b.textContent = state === 'hazir' ? `${x} hazır, yenile` : `Güncelleniyor %${x}`; });
+  $('upd').onclick = () => { $('upd').disabled = true; $('upd').textContent = 'Kuruluyor…'; host.update.apply(); };
   editable($('clnm'), 'claude'); editable($('d5nm'), 'd5');
   host.account.get().then(draw);
 })();

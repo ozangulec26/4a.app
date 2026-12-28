@@ -1,0 +1,11 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
+const { Updater, newer, pick } = require('../src/updater');
+const file = Buffer.from('kurulum dosyası'.repeat(5000)), sha = crypto.createHash('sha256').update(file).digest('hex');
+const rel = (v, digest = 'sha256:' + sha) => ({ tag_name: 'v' + v, assets: ['arm64.dmg', 'x64.dmg', 'x64.exe'].map(e => ({ name: `4a.render-${v}-${e}`, digest, size: file.length, browser_download_url: `https://github.com/ozangulec26/4a.app/releases/download/v${v}/4a.render-${v}-${e}` })) });
+const make = (release, body = file) => new Updater({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'gun-')), version: '1.0.3', platform: 'darwin', arch: 'arm64', fetch: async u => u.includes('api.github') ? new Response(JSON.stringify(release)) : new Response(body) });
+test('sürüm karşılaştırma', () => { assert.ok(newer('1.0.10', '1.0.9')); assert.ok(!newer('1.0.3', '1.0.3')); assert.ok(!newer('1.0.9', '1.1.0')); });
+test('doğru bilgisayarın dosyası seçilir', () => { assert.match(pick(rel('2.0.0'), 'darwin', 'x64').name, /x64\.dmg$/); assert.match(pick(rel('2.0.0'), 'win32', 'x64').name, /\.exe$/); assert.equal(pick(rel('2.0.0', null), 'darwin', 'arm64'), null); });
+test('yeni sürüm iner ve hazır bekler', async () => { const u = make(rel('1.1.0')); assert.equal(await u.check(), '1.1.0'); assert.ok(fs.existsSync(u.note)); });
+test('aynı sürüm inmez', async () => { assert.equal(await make(rel('1.0.3')).check(), null); });
+test('değiştirilmiş dosya reddedilir', async () => { const u = make(rel('1.1.0'), Buffer.from('bozuk')); await assert.rejects(u.check()); assert.ok(!fs.existsSync(u.note)); });
