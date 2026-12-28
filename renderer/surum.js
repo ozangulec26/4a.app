@@ -1,6 +1,7 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.19';
+window.SURUM = '1.0.20';
 window.SURUM_NOTU = [
+  'Telefonda bar başlığın altına indi, ayarlar tam ekran ve sekmeli oldu.',
   'Yazma alanı yumuşadı. Sol üstte güneş ve mevsim simgeleri var, basınca seçenekler açılıyor. Mevsimler de eklendi.',
   'Web sürümü: aynı stüdyo Claude içinde, API anahtarı olmadan kendi planınla çalışıyor. Telefonda da açılıyor.',
   'ChatGPT ve Gemini eklendi. Hangisiyle giriş yaparsan adı orada görünür ve yanıtları o verir.',

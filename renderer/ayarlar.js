@@ -27,7 +27,7 @@
   let now = 'gorunum';
   function open(p, focus) {
     now = p;
-    for (const t of tabs) { const on = t.dataset.p === p; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('pane-' + t.dataset.p).hidden = !on; if (on && focus) t.focus(); }
+    for (const t of tabs) { const on = t.dataset.p === p; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('pane-' + t.dataset.p).hidden = !on; if (on && focus) t.focus({ preventScroll: true }); if (on && innerWidth <= 700) requestAnimationFrame(() => { const n = $('nav'); n.scrollTo({ left: t.offsetLeft - n.offsetLeft - (n.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' }); }); }
     $('dzb').scrollTop = 0; $('pmenu').hidden = true; $('pcard').setAttribute('aria-expanded', 'false');
     if (p === 'onbellek') usage(); if (p === 'genel') general(); if (p === 'surum') version(); if (p === 'hesap') host.account.get().then(accounts);
     dispatchEvent(new Event('ayarui'));
@@ -212,6 +212,7 @@
   }
 
   $('a_pick').onclick = () => window.modelMenu($('a_pick'), null, () => [A.model || window.RMODELS[0], A.res], (m, q) => { A.model = m; set('res', q); });
+  addEventListener('load', () => marks()); if (document.readyState === 'complete') marks();
   if (host.web) {
     const row = i => $(i).closest('.ar'); for (const e of [row('kdeg'), row('flocal'), ...[...document.querySelectorAll('#dz .sw[data-m]')].map(x => x.closest('.ar'))]) e.hidden = true;
     $('pane-hesap').querySelector('p').textContent = 'Burada yanıtları kendi Claude planın verir.'; $('dstx').textContent = 'Projelerin ve görsellerin Claude hesabında, bu sayfanın kendi alanında durur.'; $('svx').textContent = '4a.render, Claude içinde.'; $('yedek').textContent = 'İndir'; row('yedek').querySelector('small').textContent = 'Projeleri ve sohbetleri tek dosyada indirir. Görseller sayfada kalır.';
