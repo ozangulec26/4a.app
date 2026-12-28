@@ -208,12 +208,16 @@ dialog#da .arow .lo{width:44px;padding:0;display:grid;place-items:center;transit
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* sol alt: ayarlar üstte, hesap altta; simge ve ad yan yana */
 #talk>header #acc[data-g],#talk>header #bgo[data-g],#acc,#bgo{position:fixed;left:14px;top:auto;right:auto;width:auto;max-width:158px;height:34px;min-height:34px;margin:0;padding:0 13px 0 10px;display:flex;align-items:center;justify-content:flex-start;gap:8px;border-radius:17px;font-size:13.500px;font-weight:700;line-height:1;white-space:nowrap}
-#talk>header #acc,#talk>header #acc[data-g]{bottom:14px}#talk>header #bgo,#talk>header #bgo[data-g]{bottom:56px}
+#talk>header #acc,#talk>header #acc[data-g]{bottom:14px}#talk>header #bgo,#talk>header #bgo[data-g]{bottom:48px}
 #acc svg,#bgo svg{width:16px;height:16px;flex:none}#acc span.nm{height:20px;line-height:20px;font-size:13.500px}
 #acc.on::after{position:static;width:7px;height:7px;flex:none}
 #ver[data-g=l]{color:#000!important}#ver[data-g=d]{color:#fff!important}#ver,#ver[data-g]{background:none!important;box-shadow:none!important}#ver{position:fixed;right:12px;bottom:12px;min-height:26px;padding:0 6px;background:none;border:0;color:inherit;font-size:11.500px;font-weight:600;opacity:.75;z-index:5;transition:opacity .2s}#ver:hover,#ver[aria-expanded=true]{opacity:1}
 html dialog#dn2{inset:auto 14px 44px auto;margin:0;width:250px;padding:14px 16px 15px;border-radius:22px}#dn2 h2{font-size:17px;margin:0 0 8px}#dn2 ul{margin:0;padding:0 0 0 15px;font-size:13px;line-height:1.45}#dn2 li+li{margin-top:5px}
 html dialog#dn2[open]{animation:pin3 .26s cubic-bezier(.2,.85,.25,1);transform-origin:100% 100%}
+/* kutusuz: yalnızca simge ve ad */
+#talk>header #acc,#talk>header #bgo,#talk>header #acc[data-g],#talk>header #bgo[data-g]{background:none!important;box-shadow:none!important;border:0!important;filter:none;transition:opacity .2s;opacity:.88;padding:0 6px;text-shadow:none}
+#talk>header :is(#acc,#bgo):is(:hover,[aria-expanded=true]){opacity:1}:is(#acc,#bgo)[data-g]::before,:is(#acc,#bgo)[data-g]::after{backdrop-filter:none;-webkit-backdrop-filter:none}:is(#acc,#bgo)[data-g]::before,#bgo[data-g]::after,#acc:not(.on)[data-g]::after{display:none!important}
+:is(#acc,#bgo)[data-g=l]{color:#000!important}:is(#acc,#bgo)[data-g=d]{color:#fff!important}
 /* dar pencerede yazma çubuğuna binmesin diye yalnızca simgeler kalır, çubuğun üstüne çıkar */
 @media(max-width:1120px){#talk>header #acc[data-g],#talk>header #bgo[data-g],#acc,#bgo{width:34px;padding:0;justify-content:center}#acc .lb,#acc .nm,#bgo .lb{display:none}#acc.on::after{position:absolute;right:0;bottom:0}}
 @media(max-width:900px){#talk>header #acc,#talk>header #acc[data-g]{bottom:112px}#talk>header #bgo,#talk>header #bgo[data-g]{bottom:154px}#ver{bottom:4px;right:6px}}
@@ -460,12 +464,12 @@ function look(){if(performance.now()<calm&&mode){clearTimeout(look.t);look.t=set
   let mean=flat;if(px){mean=0;for(let i=0;i<px.length;i+=4)mean+=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255;mean/=px.length/4}
   mode=mode==='l'?(mean<.48?'d':'l'):mode==='d'?(mean>.68?'l':'d'):mean>.58?'l':'d';
   near=[];const dk=mode==='d',f=(v,n,m)=>Math.max(0,Math.min(m-1,Math.floor(v/n*m)));
-  for(const e of document.querySelectorAll(GL)){const q=e.getBoundingClientRect();if(!e.matches('#menu,.nav,#dis,#ver')&&e.dataset.g!==mode)e.dataset.g=mode;if(!q.width||q.bottom<-200||q.top>innerHeight+200)continue;
+  for(const e of document.querySelectorAll(GL)){const q=e.getBoundingClientRect();if(!e.matches('#menu,.nav,#dis,#ver,#acc,#bgo')&&e.dataset.g!==mode)e.dataset.g=mode;if(!q.width||q.bottom<-200||q.top>innerHeight+200)continue;
     let R=0,G=0,B=0,n=0,lo=1,hi=0;if(px)for(let y=f(q.top,innerHeight,48),y1=f(q.bottom,innerHeight,48);y<=y1;y++)for(let x=f(q.left,innerWidth,24),x1=f(q.right,innerWidth,24);x<=x1;x++){const i=(y*24+x)*4,v=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255;R+=px[i];G+=px[i+1];B+=px[i+2];n++;if(v<lo)lo=v;if(v>hi)hi=v}
     else{R=G=B=flat*255;n=1;lo=hi=flat}
     R/=n;G/=n;B/=n;const avg=(R*.3+G*.59+B*.11)||1,goal=dk?(avg<40?46:36):238,over=e.matches(OVER),panel=e.matches('#side,dialog,.gpop');
     /* zeminin rengi, yazının okunacağı koyulukta ya da açıklıkta */
-    if(e.matches('#menu,.nav,#dis,#ver')){const v=avg/255,w=e.dataset.g;e.dataset.g=w==='l'?(v<.44?'d':'l'):w==='d'?(v>.58?'l':'d'):v>.52?'l':'d';continue}
+    if(e.matches('#menu,.nav,#dis,#ver,#acc,#bgo')){const v=avg/255,w=e.dataset.g;e.dataset.g=w==='l'?(v<.44?'d':'l'):w==='d'?(v>.58?'l':'d'):v>.52?'l':'d';continue}
     const c=[R,G,B].map(v=>dk?Math.min(120,goal+(v-avg)*Math.min(1.2,60/avg+.55)):Math.max(190,Math.min(255,goal+(v-avg)*.42)));
     const need=dk?(hi>.47?(hi-.47)/(hi-.13):0):(lo<.64?(.64-lo)/(.93-lo):0),a=e.id==='tb'?(solid?.92:.5):Math.max(solid?.9:panel?(e.id==='dz'||e.id==='da'?.3:.5):over?.3:.16,Math.min(.84,need));
     if(e.id==='tb'){for(let i=0;i<3;i++)c[i]=[R,G,B][i]*.2}
