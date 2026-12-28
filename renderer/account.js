@@ -32,7 +32,7 @@
     el.onclick = edit; el.onkeydown = e => { if (e.key === 'Enter') edit(); };
   }
   function row(k, on, text, sub) {
-    $(k + 'nm').hidden = !on; $(k + 't').hidden = on; $(k + 'in').hidden = on; $(k + 'out').hidden = !on;
+    $(k + 'nm').hidden = !on; $(k + 't').hidden = on; if ($(k + 'in')) $(k + 'in').hidden = on; $(k + 'out').hidden = !on;
     $(k + 'st').textContent = sub; if (on) name($(k + 'nm'), text);
   }
   let kind = '';
@@ -42,8 +42,9 @@
     $('acc').classList.toggle('on', c.connected); $('acl').hidden = c.connected; $('acn').hidden = !c.connected; if (c.connected) name($('acn'), shown);
     $('acc').setAttribute('aria-label', c.connected ? `Hesaplar, ${shown}` : 'Giriş yap');
     kind = c.kind; $('clt').textContent = c.title || 'Yapay zekâ';
-    row('cl', c.connected, shown, c.connected ? `${c.title}, anahtar …${c.hint}` : 'Claude, ChatGPT, Gemini');
-    row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : 'Bağlı değil');
+    row('cl', c.connected, shown, c.connected ? host.web ? 'Kendi planınla' : `${c.title}, anahtar …${c.hint}` : 'Claude, ChatGPT, Gemini');
+    row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : host.web ? '' : 'Bağlı değil');
+    if (host.web) { $('clout').hidden = true; if ($('d5in')) { const l = document.createElement('a'); l.className = 'lnk'; l.href = 'https://myspace.d5render.com/login'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Aç'; $('d5in').replaceWith(l); } }
     dispatchEvent(new Event('gsync')); dispatchEvent(new CustomEvent('hesap', { detail: a }));
   }
   function shut() {
@@ -62,7 +63,7 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.gpop')) shut(); });
   $('clin').onclick = () => { shut(); window.AYAR_AC('hesap'); };
   $('clout').onclick = async () => { draw(await host.account.disconnect(kind)); say('Çıkış yapıldı, anahtar bu bilgisayardan silindi.'); };
-  $('d5in').onclick = () => { host.d5.open(); say('D5\'in kendi sayfası açıldı. Şifreni yalnızca orada gir.'); };
+  if ($('d5in')) $('d5in').onclick = () => { host.d5.open(); say('D5\'in kendi sayfası açıldı. Şifreni yalnızca orada gir.'); };
   $('d5out').onclick = async () => { draw(await host.d5.logout()); say('D5 oturumu bu programdan silindi.'); };
   window.hesapCiz = draw;
   host.account.onChange(draw);

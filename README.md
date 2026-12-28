@@ -14,9 +14,18 @@ Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bi
 
 4a.render bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
 
+## Web sürümü
+
+Masaüstündeki stüdyonun aynısı Claude içinde artifact olarak da çalışır. Yanıtları kullanıcının kendi Claude planı verir, API anahtarı gerekmez. Telefonda da açılır.
+
+- Kaynak tektir: `renderer/` klasörü hem masaüstünde hem webde kullanılır. `renderer/web.js` bilgisayara özel kısımların yerini tutar.
+- Kurmak için `renderer/` içindeki dosyalar bir Claude artifact'ine yüklenir ve `db`, `assets`, `downloads`, `sample` (görselli) yetkileri açılır. Claude dışında bir sitede sohbet ve kayıt çalışmaz.
+- ChatGPT, Gemini ve D5 oturumu yalnızca masaüstü sürümündedir.
+- `skill/` klasöründe Claude skill'leri var: `/render` yazınca stüdyo sohbette açılır.
+
 ## Hızlı kullanım
 
-- **Sahne simgeleri:** yazma çubuğunun üstünden zaman ve hava seçilir, seçim prompta girer.
+- **Sahne simgeleri:** yazma alanının sol üstündeki güneş ve mevsim simgelerinden zaman, mevsim ve hava seçilir, seçim prompta girer.
 - **Kamera:** açı, uzaklık, kadraj ve lens. Karşıdan, köşeden, alçaktan, drone, kuşbakışı.
 - **Prompt dili:** varsayılan İngilizce, Ayarlar, Render sayfasından Türkçe yapılabilir.
 - **API anahtarı olmadan:** gündüz, akşam ve doku promptları programın içindeki denenmiş metinlerden hazırlanır. Kat, malzeme ve araba bilgisini bir kez girersin. Diğer sorular için **Claude'da sor** düğmesi isteği kopyalar ve claude.ai'yi açar.

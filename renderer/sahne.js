@@ -22,8 +22,15 @@
     ['kar', 'Karlı', 'M12 3.500v17M4.600 7.800l14.800 8.500M19.400 7.800L4.600 16.300M9.800 5l2.200 2 2.200-2M9.800 19l2.200-2 2.200 2'],
     ['sis', 'Sisli', 'M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4'],
   ];
+  const LEAF = 'M5 19c0-8.500 5-13.500 14.500-14C19.500 14 14.500 19 6.500 18M5 20.500c1-5 4-8.500 8.500-10.500';
+  const SEASON = [
+    ['ilkbahar', 'İlkbahar', 'M12 9.700a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 1 0 0-4.600M12 9.700c-2.600-1.700-2.600-5.700 0-6.200 2.600.5 2.600 4.500 0 6.200zM14.200 11.300c.8-3 4.600-4.200 5.900-1.900.3 2.600-3.500 3.900-5.900 1.900zM13.400 13.900c3.100 0 5.400 3.200 3.700 5.200-2.400 1-4.800-2.200-3.700-5.200zM10.600 13.900c1.100 3-1.300 6.200-3.700 5.200-1.700-2 .6-5.200 3.700-5.200zM9.800 11.300c-2.400 2-6.200.7-5.900-1.900 1.300-2.300 5.100-1.100 5.900 1.900z'],
+    ['yaz', 'Yaz', 'M12 20.500V11M12 14.500l-3-2.500M12 16.500l3-2.500M12 3.500a5 5 0 0 1 4.800 6.300A3.900 3.900 0 0 1 15.500 17h-7a3.900 3.900 0 0 1-1.300-7.200A5 5 0 0 1 12 3.500z'],
+    ['sonbahar', 'Sonbahar', LEAF],
+    ['kis', 'Kış', 'M12 21V6M12 12l-4-4M12 12l4-4M12 16.500l-5-4.500M12 16.500l5-4.500M12 6L9.700 3.700M12 6l2.300-2.300'],
+  ];
   const ANGLE = [['karsi', 'Karşıdan'], ['kose', 'Köşeden'], ['alcak', 'Alçaktan'], ['drone', 'Drone'], ['kus', 'Kuşbakışı']], DIST = [['yakin', 'Yakın'], ['orta', 'Orta'], ['uzak', 'Uzak']], FRAME = [['yatay', 'Yatay'], ['dikey', 'Dikey'], ['kare', 'Kare']], LENS = [['24', '24 mm'], ['35', '35 mm'], ['50', '50 mm'], ['85', '85 mm']];
-  const SETS = { t: TIME, w: AIR, a: ANGLE, d: DIST, o: FRAME, l: LENS }, nameOf = (k, v) => SETS[k].find(x => x[0] === v)?.[1] || '';
+  const SETS = { t: TIME, w: AIR, m: SEASON, a: ANGLE, d: DIST, o: FRAME, l: LENS }, nameOf = (k, v) => SETS[k].find(x => x[0] === v)?.[1] || '';
 
   /* ---- metinler: [İngilizce, Türkçe] ---- */
   const SUN = {
@@ -45,6 +52,12 @@
     islak: ['Just after the rain. It is not raining any more. Wet asphalt with soft, natural reflections of the building and sky, a few small puddles, damp paving, fresh clean air, clouds breaking up.', 'Yağmurdan hemen sonra. Artık yağmıyor. Binayı ve gökyüzünü yumuşakça yansıtan ıslak asfalt, birkaç küçük su birikintisi, nemli zemin, temiz hava, dağılmaya başlayan bulutlar.'],
     kar: ['Fresh light snow. A thin, natural layer on the roof, lawn, shrubs, branches and road edges, with the road partly cleared and a few slow flakes in the air. Snow must not hide the facade materials. Soft winter sky.', 'Taze, hafif kar. Çatıda, çimde, çalılarda, dallarda ve yol kenarlarında ince, doğal bir kar tabakası, yol kısmen açılmış, havada yavaş düşen birkaç kar tanesi. Kar cephe malzemelerini örtmez. Yumuşak kış gökyüzü.'],
     sis: ['Light fog. The distance fades softly into pale haze, gentle atmospheric depth behind the building. The building itself stays sharp, clear and with true colors.', 'Hafif sis. Uzak plan yumuşakça soluk pusa karışır, binanın arkasında hafif bir atmosfer derinliği var. Bina net, keskin ve gerçek renklerinde kalır.'],
+  };
+  const GROW = {
+    ilkbahar: ['Spring. Fresh light-green new leaves, a few trees in soft white or pale pink blossom, lush young lawn and early flowers in the planting.', 'İlkbahar. Taze açık yeşil yapraklar, yumuşak beyaz ya da soluk pembe çiçek açmış birkaç ağaç, canlı taze çim ve bitkilerde ilk çiçekler.'],
+    yaz: ['Summer. Full, deep green foliage, dense healthy lawn, mature planting.', 'Yaz. Dolgun, koyu yeşil yapraklar, sık ve sağlıklı çim, gelişmiş bitkiler.'],
+    sonbahar: ['Autumn. Deciduous leaves in natural, muted amber, rust and ochre, some fallen leaves on the lawn and along the curb, evergreens stay green. The seasonal color stays on the plants and must not tint the building.', 'Sonbahar. Yaprak döken ağaçlarda doğal, sönük amber, kiremit ve hardal tonları, çimde ve kaldırım kenarında dökülmüş yapraklar, her dem yeşil bitkiler yeşil kalır. Mevsim rengi bitkilerde kalır, binaya yansımaz.'],
+    kis: ['Winter. Deciduous trees are bare with fine natural branches, evergreens stay green, muted winter lawn. No snow unless WEATHER describes it.', 'Kış. Yaprak döken ağaçlar ince doğal dallarıyla çıplak, her dem yeşil bitkiler yeşil kalır, çim kış tonunda. HAVA bölümünde yazmıyorsa kar yok.'],
   };
   const VIEW = {
     karsi: ['straight-on frontal view, building centered in the frame, human eye level (1.65 m)', 'tam karşıdan bakış, bina kadrajın ortasında, insan göz hizası (1,65 m)'],
@@ -128,7 +141,7 @@ Hiçbir malzemenin ölçeğini, desenini ya da rengini değiştirme. Kumlanmayı
 
 KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değişen malzeme, değişen renk, yeniden ışıklandırma, HDR görünümü, plastik yüzey, hale, yazı, logo.`,
   };
-  const H = { LIGHT: ['LIGHT', 'IŞIK'], WEATHER: ['WEATHER', 'HAVA'], CAMERA: ['CAMERA', 'KAMERA'], SKY: ['SKY', 'GÖKYÜZÜ'], CARS: ['CARS', 'ARABALAR'], AVOID: ['AVOID', 'KAÇIN'], ATMOSPHERE: ['ATMOSPHERE', 'ATMOSFER'] };
+  const H = { SEASON: ['SEASON', 'MEVSİM'], LIGHT: ['LIGHT', 'IŞIK'], WEATHER: ['WEATHER', 'HAVA'], CAMERA: ['CAMERA', 'KAMERA'], SKY: ['SKY', 'GÖKYÜZÜ'], CARS: ['CARS', 'ARABALAR'], AVOID: ['AVOID', 'KAÇIN'], ATMOSPHERE: ['ATMOSPHERE', 'ATMOSFER'] };
   const block = n => { const t = window.RS.SKILL, i = t.indexOf('\n## ' + n + '.'), a = t.indexOf('```\n', i); return i < 0 || a < 0 ? '' : t.slice(a + 4, t.indexOf('\n```', a)); };
   const sec = (t, k, L, f) => { const h = H[k][L] + ':\n', i = t.indexOf(h); if (i < 0) return t; const a = i + h.length, z = t.indexOf('\n\n', a); return t.slice(0, a) + f(t.slice(a, z < 0 ? undefined : z)) + (z < 0 ? '' : t.slice(z)); };
   const before = (t, k, L, s) => t.replace(H[k][L] + ':\n', () => s + '\n\n' + H[k][L] + ':\n');
@@ -146,6 +159,7 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
       const time = SUN[s.t] ? s.t : 'gunduz';
       if (dull(s.w)) t = sec(t, 'LIGHT', L, () => SOFT[time][L]); else if (time !== 'gunduz') t = sec(t, 'LIGHT', L, () => SUN[time][L]);
       if (s.w) t = before(t, 'CAMERA', L, H.WEATHER[L] + ':\n' + WX[s.w][L]);
+      if (s.m) t = before(t, 'CAMERA', L, H.SEASON[L] + ':\n' + GROW[s.m][L]);
       if (camSet(s) || b?.k) t = sec(t, 'CAMERA', L, () => camera({ ...s, corner: b?.k }, L));
     } else if (job === 'aksam') {
       const night = s.t === 'gece';
@@ -159,7 +173,12 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
         if (dull(s.w)) { t = sec(t, 'SKY', L, () => (night ? ['Night sky covered with clouds, deep blue-grey, soft natural texture. No moon, no stars.', 'Bulutla kaplı gece gökyüzü, koyu mavi-gri, yumuşak doğal doku. Ay ve yıldız yok.'] : ['Blue hour under clouds. Deep blue-grey sky with soft natural texture and a very faint mauve glow near the horizon. No moon, no stars.', 'Bulutların altında mavi saat. Yumuşak doğal dokulu koyu mavi-gri gökyüzü, ufukta çok hafif leylak parıltısı. Ay ve yıldız yok.'])[L]); t = L ? t.replace('Ay ve aşağıda anlatılan küçük ışıklar', 'Aşağıda anlatılan hava ve küçük ışıklar') : t.replace('except the moon and the small light fixtures described below', 'except the weather and the small light fixtures described below'); }
         t = before(t, 'CAMERA', L, H.WEATHER[L] + ':\n' + WX[s.w][L]); if (wet(s.w)) t = t.replace(L ? 'ıslak yol, ' : 'wet road, ', '');
       }
+      if (s.m) {
+        t = L ? t.replace('günün saatini,', 'günün saatini, mevsimi,').replace('ağaçları, bitkileri, yolu ve çimi aynı tut.', 'ağaçların yerlerini, yolu ve çimi aynı tut. Yapraklar yalnızca MEVSİM bölümünde yazdığı gibi değişsin.') : t.replace('Change only the time of day,', 'Change only the time of day, the season,').replace('lens, trees, planting, road and lawn.', 'lens, tree positions, road and lawn. Foliage changes only as described under SEASON.');
+        t = before(t, 'CAMERA', L, H.SEASON[L] + ':\n' + GROW[s.m][L]);
+      }
       if (camSet(s)) {
+        t = L ? t.replace('Kamera konumunu, kadrajı, lensi, ağaçların yerlerini, yolu ve çimi aynı tut.', 'Ağaçların yerlerini tutarlı tut. Kamera yalnızca KAMERA bölümünde yazdığı gibi değişsin.') : t.replace('Keep the same camera position, framing, lens, tree positions, road and lawn.', 'Keep tree positions consistent. Change the camera only as described under CAMERA.');
         t = L ? t.replace('Kamera konumunu, kadrajı, lensi, ağaçları, bitkileri, yolu ve çimi aynı tut.', 'Ağaçları, bitkileri, yolu ve çimi tutarlı tut. Kamera yalnızca KAMERA bölümünde yazdığı gibi değişsin.') : t.replace('Keep the same camera position, framing, lens, trees, planting, road and lawn.', 'Keep the trees, planting, road and lawn consistent. Change the camera only as described under CAMERA.');
         t = sec(t, 'CAMERA', L, () => camera(s, L, true));
       }
@@ -184,7 +203,7 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
   const text = () => { const s = now(); return any(s) ? names(s).join(', ').toLocaleLowerCase('tr').replace(/^./, c => c.toLocaleUpperCase('tr')) + ' için promptu hazırla' : ''; };
   async function adopt(to) { if (any(draft)) { const s = draft; draft = {}; await window.RS.db.doc('projects/' + to).update({ sahne: s }); return s; } return null; }
   /* yazılan sözcükler simgelerin önüne geçer */
-  const WORDS = { t: [['dogum', /gun dogumu/], ['batim', /gun batimi/], ['gece', /\bgece/], ['aksam', /\baksam/], ['gunduz', /\bgunduz|\bsabah/]], w: [['islak', /yagmur sonrasi|islak/], ['acik', /yagmursuz/], ['yagmur', /yagmur/], ['kar', /\bkarli\b|\bkar\b/], ['sis', /\bsisli\b|\bsis\b/], ['bulut', /bulutlu/]], a: [['drone', /\bdron/], ['kus', /kus ?bakisi/], ['kose', /\bkose/], ['alcak', /alcaktan|alcak aci/], ['karsi', /karsidan/]], d: [['yakin', /yakindan|yakin plan/], ['uzak', /uzaktan|uzak plan/]], o: [['dikey', /\bdikey/], ['kare', /\bkare\b/], ['yatay', /\byatay/]] };
+  const WORDS = { t: [['dogum', /gun dogumu/], ['batim', /gun batimi/], ['gece', /\bgece/], ['aksam', /\baksam/], ['gunduz', /\bgunduz|\bsabah/]], w: [['islak', /yagmur sonrasi|islak/], ['acik', /yagmursuz/], ['yagmur', /yagmur/], ['kar', /\bkarli\b|\bkar\b/], ['sis', /\bsisli\b|\bsis\b/], ['bulut', /bulutlu/]], m: [['ilkbahar', /ilkbahar|\bbahar/], ['sonbahar', /sonbahar/], ['yaz', /\byaz(in|lik)?\b(?! )|yaz mevsimi/], ['kis', /\bkis(in)?\b/]], a: [['drone', /\bdron/], ['kus', /kus ?bakisi/], ['kose', /\bkose/], ['alcak', /alcaktan|alcak aci/], ['karsi', /karsidan/]], d: [['yakin', /yakindan|yakin plan/], ['uzak', /uzaktan|uzak plan/]], o: [['dikey', /\bdikey/], ['kare', /\bkare\b/], ['yatay', /\byatay/]] };
   const read = (t, s) => { const o = { ...s }; for (const k in WORDS) { const h = WORDS[k].find(x => x[1].test(t)); if (h) o[k] = h[0]; } return o; };
   /* API ile çalışan Claude'a giden ek kural */
   function rules() {
@@ -195,13 +214,21 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
   /* ---- simge sırası ---- */
   const hz = el('div'); hz.id = 'hz'; hz.setAttribute('role', 'toolbar'); hz.setAttribute('aria-label', 'Sahne ayarları'); const say = el('span', 'hs'); say.setAttribute('aria-live', 'polite');
   const mk = (k, [v, n, d]) => { const b = el('button'); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; b.setAttribute('aria-label', n); b.innerHTML = svg(d); b.onclick = () => put(k, v); b.onpointerenter = b.onfocus = () => { say.textContent = n; say.classList.add('tip'); }; b.onpointerleave = b.onblur = () => line(); return b; };
-  hz.append(...TIME.map(x => mk('t', x)), el('i'), ...AIR.map(x => mk('w', x)), say); const off = el('button', 'hx'); off.type = 'button'; off.title = 'Seçimleri temizle'; off.setAttribute('aria-label', 'Seçimleri temizle'); off.innerHTML = svg('M7 7l10 10M17 7L7 17'); off.onclick = () => { hold = {}; const id = window.RS.pid; if (id) window.RS.db.doc('projects/' + id).update({ sahne: {} }).finally(() => setTimeout(() => { hold = null; draw(); }, 250)); else { draft = {}; hold = null; } draw(); }; hz.append(off);
+  const TRI = '<svg class="tri" viewBox="0 0 8 8" aria-hidden="true"><path d="M2.200 1.300v5.400L6.500 4z"/></svg>', SUN0 = TIME[2][2];
+  let openG = '';
+  const fold = (id, label, kinds, base) => {
+    const w = el('div', 'hg'), b = el('button', 'ht'), l = el('div', 'hl'), i = el('div'); b.type = 'button'; b.dataset.g = id; b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', 'false'); l.append(i); kinds.forEach((k, n) => { if (n) i.append(el('i')); i.append(...SETS[k].map(x => mk(k, x))); });
+    b.onclick = () => { openG = openG === id ? '' : id; draw(); }; b.onpointerenter = () => { say.textContent = label; say.classList.add('tip'); }; b.onpointerleave = () => line(); w.append(b, l);
+    w.paint = s => { const on = kinds.filter(k => s[k]), o = openG === id; b.innerHTML = TRI + (on.length ? on : ['']).map(k => svg(k ? SETS[k].find(x => x[0] === s[k])[2] : base)).join(''); b.setAttribute('aria-expanded', o); b.classList.toggle('on', !!on.length); w.classList.toggle('op', o); l.inert = !o; }; return w;
+  };
+  const folds = [fold('zaman', 'Güneş ve zaman', ['t'], SUN0), fold('mevsim', 'Mevsim ve hava', ['m', 'w'], LEAF)];
+  hz.append(...folds, say); const off = el('button', 'hx'); off.type = 'button'; off.title = 'Seçimleri temizle'; off.setAttribute('aria-label', 'Seçimleri temizle'); off.innerHTML = svg('M7 7l10 10M17 7L7 17'); off.onclick = () => { hold = {}; const id = window.RS.pid; if (id) window.RS.db.doc('projects/' + id).update({ sahne: {} }).finally(() => setTimeout(() => { hold = null; draw(); }, 250)); else { draft = {}; hold = null; } draw(); }; hz.append(off);
   $('chat').prepend(hz);
   const kam = el('button'); kam.type = 'button'; kam.id = 'kam'; kam.title = 'Kamera'; kam.setAttribute('aria-label', 'Kamera'); kam.setAttribute('aria-haspopup', 'dialog'); kam.setAttribute('aria-expanded', 'false'); kam.innerHTML = `<svg ${NS}><path d="M4.500 8h3l1.500-2.500h6L16.500 8h3A1.500 1.500 0 0 1 21 9.500v8a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500v-8A1.500 1.500 0 0 1 4.500 8z"/><circle cx="12" cy="13.200" r="3.300"/></svg>`; $('clip').after(kam);
   const line = () => { const s = now(); say.classList.remove('tip'); say.textContent = names(s).join(', '); };
   function draw() {
-    const s = now(); for (const b of hz.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', s[b.dataset.k] === b.dataset.v); if (!say.classList.contains('tip')) line(); off.hidden = !any(s); kam.classList.toggle('on', camSet(s)); $('chat').classList.toggle('hazir', any(s));
-    if (!/^Dinliyorum/.test($('msg').placeholder)) $('msg').placeholder = any(s) ? 'Promptu hazırlamak için gönder, ya da bir şey ekle' : (window.AI?.to || "Claude'a") + ' yaz, hazır istekler için /'; if (pop) paint();
+    const s = now(); for (const f of folds) f.paint(s); for (const b of hz.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', s[b.dataset.k] === b.dataset.v); if (!say.classList.contains('tip')) line(); off.hidden = !any(s); kam.classList.toggle('on', camSet(s)); $('chat').classList.toggle('hazir', any(s));
+    if (!/^Dinliyorum/.test($('msg').placeholder)) $('msg').placeholder = any(s) ? (innerWidth < 640 ? 'Gönder, prompt hazırlansın' : 'Promptu hazırlamak için gönder, ya da bir şey ekle') : (window.AI?.to || "Claude'a") + (innerWidth < 640 ? ' yaz' : ' yaz, hazır istekler için /'); if (pop) paint();
   }
 
   /* ---- kamera penceresi ---- */
@@ -220,7 +247,7 @@ KAÇIN: siyah şerit, kenarlık, kare biçim, yeni nesne, silinen nesne, değiş
       const g = el('div', 'kr2'), w = el('div'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', t); g.append(el('span', '', t), w);
       for (const [v, n] of a) { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; b.setAttribute('role', 'radio'); b.onclick = () => put(k, v); w.append(b); } pop.append(g);
     }
-    document.body.append(pop); paint(); const c = $('chat').getBoundingClientRect(); pop.style.left = c.left + 'px'; pop.style.top = Math.max(46, c.top - pop.offsetHeight - 8) + 'px'; pop.style.transformOrigin = '0 100%'; kam.setAttribute('aria-expanded', 'true'); dispatchEvent(new Event('ayarcam')); pop.querySelector('[aria-checked=true]')?.focus({ preventScroll: true });
+    document.body.append(pop); paint(); const c = $('chat').getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(c.left, innerWidth - pop.offsetWidth - 8)) + 'px'; pop.style.top = Math.max(46, c.top - pop.offsetHeight - 8) + 'px'; pop.style.transformOrigin = '0 100%'; kam.setAttribute('aria-expanded', 'true'); dispatchEvent(new Event('ayarcam')); pop.querySelector('[aria-checked=true]')?.focus({ preventScroll: true });
     pop.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return shut(true); } const G = [...pop.querySelectorAll('.kr2>div')], g = G.findIndex(x => x.contains(document.activeElement)), l = g < 0 ? [] : [...G[g].children], i = l.indexOf(document.activeElement), h = { ArrowRight: 1, ArrowLeft: -1 }[e.key], v = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (h && i >= 0) { e.preventDefault(); l[(i + h + l.length) % l.length].focus(); } if (v && g >= 0) { e.preventDefault(); const n = G[(g + v + G.length) % G.length]; n.children[Math.min(i, n.children.length - 1)].focus(); } };
   };
   document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !kam.contains(e.target)) shut(); }, true); addEventListener('resize', () => shut());

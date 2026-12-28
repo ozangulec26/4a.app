@@ -1,6 +1,7 @@
 /* Arayüzün beklediği claude.use(...) yeteneklerini bilgisayardaki kayıtlara ve Claude API'ye bağlar. */
 (() => {
   'use strict';
+  if (!window.studyo || window.studyo.web) return;
   const host = window.studyo, copy = v => JSON.parse(JSON.stringify(v));
   const newId = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
   const err = (code, message, x) => Object.assign(new Error(message || code), { code }, x);

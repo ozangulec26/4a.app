@@ -1,5 +1,8 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
+window.SURUM = '1.0.19';
 window.SURUM_NOTU = [
+  'Yazma alanı yumuşadı. Sol üstte güneş ve mevsim simgeleri var, basınca seçenekler açılıyor. Mevsimler de eklendi.',
+  'Web sürümü: aynı stüdyo Claude içinde, API anahtarı olmadan kendi planınla çalışıyor. Telefonda da açılıyor.',
   'ChatGPT ve Gemini eklendi. Hangisiyle giriş yaparsan adı orada görünür ve yanıtları o verir.',
   'Zaman ve hava simgeleri: gün doğumu, sabah, gündüz, gün batımı, akşam, gece, yağmur, kar, sis ve ötekiler. Seçtiğin prompta giriyor.',
   'Kamera: açı, uzaklık, yatay ya da dikey kadraj ve lens. Drone ve kuşbakışı da var.',
