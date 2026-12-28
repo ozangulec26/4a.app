@@ -1,6 +1,6 @@
-/* Sağ alttaki sürüm notu. Her sürümde güncellenir. */
+/* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
 window.SURUM_NOTU = [
-  'Ayarlar ortada büyük bir pencerede açılıyor.',
-  'Yeni Önbellek sekmesi: ne, nerede, ne kadar yer tutuyor.',
-  'Karşılama kartı ve paneller yeniden gerçek cam.',
+  'Yeni Ayarlar penceresi: hesaplar, görünüm, yazı, cam, render, önbellek, genel, kısayollar ve güncelleme.',
+  'Başlık ve metin fontu, kalınlığı ve sohbet yazı boyutu değişiyor.',
+  'Projeler sağ altta. Açılış ekranı boş, yazmaya başlayınca proje kendiliğinden açılıyor.',
 ];

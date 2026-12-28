@@ -82,7 +82,7 @@ function openExternal(url) { if (/^https:\/\//.test(url)) shell.openExternal(url
 function createWindow() {
   const mac = process.platform === 'darwin';
   win = new BrowserWindow({
-    width: 1320, height: 880, minWidth: 420, minHeight: 620, backgroundColor: '#0b0d12', title: '4a.render', show: false,
+    width: 1320, height: 880, minWidth: 420, minHeight: 620, alwaysOnTop: !!config.get('ust'), backgroundColor: '#0b0d12', title: '4a.render', show: false,
     ...(mac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } } : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 38 }, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png') }),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
@@ -139,6 +139,27 @@ const usage = async () => { const r = await storage.report({ data: app.getPath('
 
 function wire() {
   handle('storage:info', usage);
+  handle('storage:blobs', async () => { const o = {}; for (const f of fs.readdirSync(blobs)) if (!f.endsWith('.type')) o[f] = fs.statSync(path.join(blobs, f)).size; return o; });
+  handle('storage:backup', async () => {
+    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return '';
+    const t = new Date(), z = n => String(n).padStart(2, '0');
+    const to = path.join(r.filePaths[0], `4a.render yedek ${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())} ${z(t.getHours())}.${z(t.getMinutes())}.${z(t.getSeconds())}`);
+    await fs.promises.mkdir(to);
+    if (fs.existsSync(store.file)) await fs.promises.copyFile(store.file, path.join(to, 'projeler.json'));
+    await fs.promises.cp(blobs, path.join(to, 'gorseller'), { recursive: true });
+    shell.showItemInFolder(to);
+    return to;
+  });
+  const prefs = () => ({ top: !!config.get('ust'), login: app.getLoginItemSettings().openAtLogin, auto: config.get('oto') !== false, canUpdate, platform: process.platform });
+  handle('prefs:get', prefs);
+  handle('prefs:set', (k, v) => {
+    v = !!v;
+    if (k === 'top') { config.set('ust', v); win?.setAlwaysOnTop(v); }
+    if (k === 'login') app.setLoginItemSettings({ openAtLogin: v });
+    if (k === 'auto') config.set('oto', v);
+    return prefs();
+  });
   handle('storage:open', async id => {
     if (id === 'kayit') return void shell.openPath(saveDir());
     const i = (await usage()).items.find(x => x.id === id);
@@ -215,12 +236,15 @@ app.whenReady().then(async () => {
   store = new Store(path.join(data, 'projeler.json'));
   config = new Store(path.join(data, 'ayarlar.json'));
   protocol.handle('studyo', serve);
-  for (const s of [session.defaultSession, session.fromPartition('persist:d5')]) { s.setSpellCheckerEnabled(false); s.setPermissionRequestHandler((_w, p, cb) => cb(p === 'clipboard-sanitized-write' || p === 'fullscreen')); }
+  for (const s of [session.defaultSession, session.fromPartition('persist:d5')]) { s.setSpellCheckerEnabled(false); s.setPermissionRequestHandler((_w, p, cb) => cb(p === 'clipboard-sanitized-write' || p === 'fullscreen' || (p === 'local-fonts' && s === session.defaultSession))); }
   wire(); menu(); createWindow();
   handle('update:apply', async () => { if (updater && await updater.install()) await relaunch(); });
+  let look = null, busy = null;
+  handle('update:check', () => { if (!look) return 'kapali'; busy ||= look().finally(() => { busy = null; }); return busy; });
   if (updater) {
     const say = (state, x) => win?.webContents.send('update:state', state, x);
-    updater.check(p => say('indiriliyor', p)).then(v => { if (v) say('hazir', v); }).catch(e => { console.warn(e.message); say('yok'); });
+    look = () => updater.check(p => say('indiriliyor', p)).then(v => { say(v ? 'hazir' : 'yok', v); return v ? 'hazir' : 'yok'; }).catch(e => { console.warn(e.message); say('yok'); return 'hata'; });
+    if (config.get('oto') !== false) look();
   }
   app.on('activate', () => { if (!win) createWindow(); });
 });

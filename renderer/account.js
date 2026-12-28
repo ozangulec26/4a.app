@@ -1,4 +1,4 @@
-/* Sol üstteki kişi simgesi: Claude ve D5 Arco hesapları */
+/* Sol alttaki kişi simgesi: Claude ve D5 Arco hesapları */
 (() => {
   'use strict';
   const $ = i => document.getElementById(i), host = window.studyo, still = matchMedia('(prefers-reduced-motion:reduce)').matches, LIMIT = 10;
@@ -45,7 +45,7 @@
     if (c.connected) $('aform').hidden = true;
     $('amod').hidden = !c.connected || !c.models.length;
     $('amodel').replaceChildren(...c.models.map(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; o.selected = m.id === c.model; return o; }));
-    dispatchEvent(new Event('gsync'));
+    dispatchEvent(new Event('gsync')); dispatchEvent(new CustomEvent('hesap', { detail: a }));
     if (c.connected && !c.remembered) say('Bu bilgisayarda anahtar kasası yok. Anahtar program kapanınca silinir.');
   }
   function shut() {
@@ -76,9 +76,10 @@
   $('aget').onclick = () => host.account.keys();
   $('d5in').onclick = () => { host.d5.open(); say('D5\'in kendi sayfası açıldı. Şifreni yalnızca orada gir.'); };
   $('d5out').onclick = async () => { draw(await host.d5.logout()); say('D5 oturumu bu programdan silindi.'); };
+  window.hesapCiz = draw;
   host.account.onChange(draw);
   /* güncelleme kendiliğinden iner; hazır olunca hemen ya da sonraki açılışta kurulur */
-  host.update.onState((state, x) => { const b = $('upd'); b.hidden = state === 'yok'; b.disabled = state !== 'hazir'; b.textContent = state === 'hazir' ? `${x} hazır, yenile` : `Güncelleniyor %${x}`; });
+  host.update.onState((state, x) => { dispatchEvent(new CustomEvent('guncel', { detail: [state, x] })); const b = $('upd'); b.hidden = state === 'yok'; b.disabled = state !== 'hazir'; b.textContent = state === 'hazir' ? `${x} hazır, yenile` : `Güncelleniyor %${x}`; });
   $('upd').onclick = () => { $('upd').disabled = true; $('upd').textContent = 'Kuruluyor…'; host.update.apply(); };
   editable($('clnm'), 'claude'); editable($('d5nm'), 'd5');
   /* sağ alt: sürüm ve kısa notları */
