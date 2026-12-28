@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/aurora.gif" alt="4a.app: Claude ile mimari çizim, D5 Arco ile render" width="100%"></p>
 
-**4a.app**, mimarların 3D modelden bitmiş görsele giden yolunu tek pencerede toplayan bir masaüstü programıdır. Çizimi ve mimari dili **Claude** yürütür, görsel motoru **D5 Arco**'dur. Mac ve Windows'ta çalışır, arayüzü Türkçedir.
+**4a.render**, mimarların 3D modelden bitmiş görsele giden yolunu tek pencerede toplayan bir masaüstü programıdır. Çizimi ve mimari dili **Claude** yürütür, görsel motoru **D5 Arco**'dur. Mac ve Windows'ta çalışır, arayüzü Türkçedir.
 
 > Bu depo erken sürümdür. Bugün neyin çalıştığı ve neyin planlandığı aşağıda ayrı ayrı yazılıdır.
 
-<p align="center"><img src="docs/ekran.jpg" alt="Render Stüdyosu: aurora zemin, hesap paneli ve sohbet" width="92%"></p>
+<p align="center"><img src="docs/ekran.jpg" alt="4a.render: aurora zemin, hesap paneli ve sohbet" width="92%"></p>
 
 ## Neden var?
 
@@ -12,7 +12,7 @@ Bir binanın render'ını almak için genelde dört beş program arasında gidip
 
 Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bir kat eklenir, pencere aralığı kayar, tuğlanın rengi döner. Mimar için bu güzel bir görsel değil, yanlış bir görseldir.
 
-4a.app bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
+4a.render bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
 
 ## Nasıl çalışır?
 
@@ -59,9 +59,9 @@ Kurulum dosyaları [Releases](https://github.com/ozangulec26/4a.app/releases) sa
 
 | Bilgisayar | Dosya |
 | --- | --- |
-| Mac, Apple çipli (M1 ve sonrası) | `Render-Studyosu-…-arm64.dmg` |
-| Mac, Intel | `Render-Studyosu-…-x64.dmg` |
-| Windows 10 ve 11 | `Render-Studyosu-…-x64.exe` |
+| Mac, Apple çipli (M1 ve sonrası) | `4a.render-…-arm64.dmg` |
+| Mac, Intel | `4a.render-…-x64.dmg` |
+| Windows 10 ve 11 | `4a.render-…-x64.exe` |
 
 Dosyalar henüz ücretli geliştirici sertifikasıyla imzalı değil, bu yüzden ilk açılışta uyarı çıkar. **Mac:** programı açmayı dene, sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç"a bas. **Windows:** "Ek bilgi", ardından "Yine de çalıştır".
 

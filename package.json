@@ -1,7 +1,7 @@
 {
   "name": "4a-app",
-  "productName": "Render Studyosu",
-  "version": "1.0.1",
+  "productName": "4a.render",
+  "version": "1.0.2",
   "description": "Claude ile mimari çizim ve prompt, D5 Arco ile render: mimarlar için masaüstü stüdyosu",
   "author": "ozangulec26",
   "homepage": "https://github.com/ozangulec26/4a.app",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "app.fourA.renderstudyosu",
-    "artifactName": "Render-Studyosu-${version}-${arch}.${ext}",
+    "artifactName": "4a.render-${version}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -45,10 +45,7 @@
       ],
       "identity": "-",
       "hardenedRuntime": false,
-      "gatekeeperAssess": false,
-      "extendInfo": {
-        "CFBundleDisplayName": "Render Stüdyosu"
-      }
+      "gatekeeperAssess": false
     },
     "win": {
       "target": [
@@ -63,7 +60,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Render Stüdyosu"
+      "shortcutName": "4a.render"
     }
   },
   "repository": {

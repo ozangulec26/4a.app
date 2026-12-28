@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Render Stüdyosu</title>
+<title>4a.render</title>
 <meta name="viewport" content="width=device-width">
 <script src="bridge.js"></script>
 <style>
@@ -45,7 +45,7 @@ header{position:relative;z-index:4;display:grid;justify-items:center;height:44px
 @media(max-width:560px){.foot span:first-child{display:none}.foot{justify-content:flex-end}}
 </style>
 <canvas id="bgc" aria-hidden="true" hidden></canvas>
-<div id="tb" aria-hidden="true"></div>
+<div id="tb"><span>4a.render</span></div>
 <section id="talk"><header><button id="acc" aria-label="Hesaplar" title="Hesaplar" aria-expanded="false" aria-controls="da"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.7-3.900 3.600-6 7.200-6s6.500 2.100 7.200 6"/></svg></button><button id="menu" aria-expanded="false" aria-controls="side"><span id="pt">Projeler</span><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button><nav id="side" aria-label="Projeler" hidden><div id="proj"></div><hr><button id="new">+ Yeni proje</button><button id="ed" hidden>Projeyi düzenle</button><button id="done" hidden>Tamam, bitti</button><button id="reo" hidden>Projeyi yeniden aç</button><button id="delp" hidden>Projeyi sil</button><button id="inst" hidden>Uygulama olarak kur</button></nav><button id="bgo" aria-label="Arka planı kişiselleştir" title="Arka planı kişiselleştir" aria-expanded="false" aria-controls="dz"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button></header>
 <div id="sc"><div id="note" role="status">Projeler yükleniyor…</div><div id="log" aria-label="Sohbet" aria-live="polite"></div>
 <div id="car"><div id="strip" role="group" aria-label="Görseller"></div><button type="button" class="nav" id="pv" aria-label="Önceki görsel" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="nav" id="nx2" aria-label="Sonraki görsel" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -180,7 +180,10 @@ dialog#dz[data-g]::before{--e:11px;-webkit-backdrop-filter:blur(17px) saturate(1
 /* hesap paneli: ayarlar paneliyle aynı cam, soldan açılır */
 #acc{position:relative;isolation:isolate;width:44px;height:44px;min-height:44px;flex:none;padding:0;display:grid;place-items:center;border-radius:50%;margin-right:auto}#acc.on::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:#35c46a}
 /* pencere tuşlarının koyu şeridi; başlık ve simgeler bunun altında başlar */
-#tb{position:fixed;inset:0 0 auto;height:38px;z-index:8;background:#090a0de6;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);-webkit-app-region:drag}
+/* kenarları pencerenin dışına taşar; yalnızca alt kenarın kırılması görünür */
+#tb{position:fixed;inset:-34px -34px auto;height:72px;border-radius:26px;z-index:8;-webkit-app-region:drag}
+#tb span{position:absolute;inset:auto 0 0;height:38px;display:grid;place-items:center;padding-bottom:1px;font:600 19px/1 var(--head);letter-spacing:.02em;color:#fff}
+#tb[data-g]{background:linear-gradient(rgb(0 0 0/.3),rgb(0 0 0/.06) 78%,rgb(255 255 255/.05)),var(--t)!important;box-shadow:0 7px 24px -7px rgb(0 0 0/.42)!important}
 #talk{position:relative;margin-top:38px;height:calc(100% - 38px)}
 @media(min-width:561px){html dialog#dz{top:100px;max-height:calc(100% - 114px)}}#lb #cap{top:57px}#lb .ov{top:50px}#lb .stage{padding-top:98px}
 dialog#da{position:fixed;inset:100px auto auto 14px;margin:0;width:min(350px,calc(100vw - 28px));max-height:calc(100% - 114px);z-index:5;padding:0;overflow:hidden;border:0}dialog#da[open]{display:flex;flex-direction:column;animation:gin .5s cubic-bezier(.2,.9,.25,1.08);--gy:-34px;transform-origin:0 0}dialog#da.out{animation:gout .24s ease-in forwards;pointer-events:none}
@@ -415,7 +418,7 @@ function glassBars(){for(const b of BR)bar(b)}
 let spin=0;function wob(){let go=false;for(const b of BR){b.to*=.8;b.st+=(b.to-b.st)*.3;const d=b.hold?1:0;b.down+=(d-b.down)*.25;if(b.st>.004||Math.abs(d-b.down)>.01){go=true;bar(b)}else if(b.st||b.down!==d){b.st=0;b.down=d;bar(b)}}spin=go||BR.some(b=>b.hold)?requestAnimationFrame(wob):0}
 for(const b of BR){const kick=()=>{if(!spin)spin=requestAnimationFrame(wob)};b.e.addEventListener('pointerdown',()=>{b.hold=1;b.last=NaN;kick()});for(const t of['pointerup','pointercancel','lostpointercapture','blur'])b.e.addEventListener(t,()=>{b.hold=0;kick()});
   b.e.addEventListener('input',()=>{const n=performance.now(),p=(b.e.value-b.e.min)/(b.e.max-b.e.min)*b.e.clientWidth,v=Math.abs(p-b.last)/Math.max(8,n-b.t);b.last=p;b.t=n;if(!still&&v>0)b.to=Math.min(1,b.to+v*.55);bar(b);kick()})}
-const GL='#menu,#bgo,#acc,#da,#side,#note,.m,.hello,#drop,.card,.nav,#chat,#dis,#dz,#dn,#di,.gpop',FIX='#menu,#bgo,#acc,#chat',OVER='#menu,#bgo,#acc,#chat,#side,dialog,.gpop';
+const GL='#tb,#menu,#bgo,#acc,#da,#side,#note,.m,.hello,#drop,.card,.nav,#chat,#dis,#dz,#dn,#di,.gpop',FIX='#tb,#menu,#bgo,#acc,#chat',OVER='#tb,#menu,#bgo,#acc,#chat,#side,dialog,.gpop';
 const solid=matchMedia('(prefers-reduced-transparency:reduce)').matches,sm=document.createElement('canvas');sm.width=24;sm.height=48;const sx=sm.getContext('2d',{willReadFrequently:true});
 let mode='',near=[],melt=1,mem=new WeakMap,quiet=0,px=null;
 function look(){
@@ -431,7 +434,8 @@ function look(){
     /* zeminin rengi, yazının okunacağı koyulukta ya da açıklıkta */
     if(e.matches('#menu,.nav,#dis')){const v=avg/255,w=e.dataset.g;e.dataset.g=w==='l'?(v<.44?'d':'l'):w==='d'?(v>.58?'l':'d'):v>.52?'l':'d';continue}
     const c=[R,G,B].map(v=>dk?Math.min(120,goal+(v-avg)*Math.min(1.2,60/avg+.55)):Math.max(190,Math.min(255,goal+(v-avg)*.42)));
-    const need=dk?(hi>.47?(hi-.47)/(hi-.13):0):(lo<.64?(.64-lo)/(.93-lo):0),a=Math.max(solid?.9:panel?(e.id==='dz'||e.id==='da'?.3:.5):over?.3:.16,Math.min(.84,need));
+    const need=dk?(hi>.47?(hi-.47)/(hi-.13):0):(lo<.64?(.64-lo)/(.93-lo):0),a=e.id==='tb'?(solid?.92:.5):Math.max(solid?.9:panel?(e.id==='dz'||e.id==='da'?.3:.5):over?.3:.16,Math.min(.84,need));
+    if(e.id==='tb'){for(let i=0;i<3;i++)c[i]=[R,G,B][i]*.2}
     const o=mem.get(e),k=o?.45:1;if(!o)requestAnimationFrame(()=>requestAnimationFrame(()=>e.dataset.r=1));const w=[...c,a].map((v,i)=>o?o[i]+(v-o[i])*k:v);mem.set(e,w);
     e.style.setProperty('--t',`rgb(${w[0].toFixed()} ${w[1].toFixed()} ${w[2].toFixed()} / ${w[3].toFixed(3)})`);
     if(panel){const u=Math.max(R,G,B,1),z=v=>Math.round(Math.min(255,v/u*190+45));e.style.setProperty('--ed',`rgb(${z(R)} ${z(G)} ${z(B)} / .5)`)}
@@ -563,7 +567,7 @@ async function blob(i){try{const r=await fetch(src(i));if(r.ok)return await r.bl
   const m=new Image();m.src=src(i);await m.decode();const c=el('canvas'),k=Math.min(1,2600/m.naturalWidth);c.width=m.naturalWidth*k;c.height=m.naturalHeight*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('görsel okunamadı')),'image/png'))}
 const save=async c=>{try{const b=await blob(c);await dl.save({filename:(proj().name+' '+c.label).replace(/[^\p{L}\p{N} ._-]/gu,'')+(b.type==='image/jpeg'?'.jpg':b.type==='image/webp'?'.webp':'.png'),data:b})}catch(e){if(e?.code!=='cancelled')note('İndirilmedi.')}};
 
-const RULES=()=>`Sen Render Stüdyosu uygulamasının içindeki Claude'sun. Türkçe, kısa ve sade yaz. Kullanıcı mimari render hazırlıyor.
+const RULES=()=>`Sen 4a.render uygulamasının içindeki Claude'sun. Türkçe, kısa ve sade yaz. Kullanıcı mimari render hazırlıyor.
 Bu uygulamadan bilgisayarı kullanamaz, görsel üretemez, SketchUp, Gemini veya Arco'yu açamazsın. Bunlar istenirse Claude sohbetinde "SketchUp'tan başla" yazmasını söyle; yapmış gibi davranma.
 Prompt istenirse aşağıdaki kurallara göre, ekli görseldeki binayı ve arabaları okuyarak tek bir kod bloğunda (üç ters tırnak) İngilizce ver. Karşılaştırma istenirse kat, pencere, çatı, korkuluk, malzeme, araba ve oran farklarını söyle; emin olmadığını belirt.
 Başlık ve tablo kullanma. Proje: ${proj().name}. Çevre: ${proj().env||'belirtilmedi'}. Konum: ${proj().loc||'belirtilmedi'}. Arco'da kullanılacak render modeli: ${$('model').value}, ${$('res').value}; Arco sohbet modeli: ${CHAT}. Konum bağlantısını açamazsın; çevreyi görmüş gibi yazma, yalnızca Çevre alanında yazanı kullan.

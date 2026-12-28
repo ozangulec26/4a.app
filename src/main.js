@@ -13,6 +13,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'";
 
 if (process.env.STUDYO_DATA) app.setPath('userData', process.env.STUDYO_DATA);
+else {
+  /* programın adı değişmeden önceki projeler yeni klasöre bir kez kopyalanır, eskisi yerinde kalır */
+  const now = app.getPath('userData'), old = path.join(app.getPath('appData'), 'Render Studyosu');
+  if (!fs.existsSync(path.join(now, 'projeler.json')) && fs.existsSync(path.join(old, 'projeler.json'))) {
+    fs.mkdirSync(now, { recursive: true });
+    for (const f of ['projeler.json', 'gorseller']) if (fs.existsSync(path.join(old, f))) fs.cpSync(path.join(old, f), path.join(now, f), { recursive: true });
+  }
+}
 protocol.registerSchemesAsPrivileged([{ scheme: 'studyo', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -72,8 +80,8 @@ function openExternal(url) { if (/^https:\/\//.test(url)) shell.openExternal(url
 function createWindow() {
   const mac = process.platform === 'darwin';
   win = new BrowserWindow({
-    width: 1320, height: 880, minWidth: 420, minHeight: 620, backgroundColor: '#0b0d12', title: 'Render Stüdyosu', show: false,
-    ...(mac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } } : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#090a0d', symbolColor: '#ffffff', height: 38 }, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png') }),
+    width: 1320, height: 880, minWidth: 420, minHeight: 620, backgroundColor: '#0b0d12', title: '4a.render', show: false,
+    ...(mac ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 12 } } : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 38 }, autoHideMenuBar: true, icon: path.join(__dirname, '..', 'build', 'icon.png') }),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   win.once('ready-to-show', () => win.show());
@@ -112,7 +120,7 @@ function openD5() {
 function menu() {
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(mac ? [{ label: 'Render Stüdyosu', submenu: [{ role: 'about', label: 'Hakkında' }, { type: 'separator' }, { role: 'hide', label: 'Gizle' }, { role: 'hideOthers', label: 'Diğerlerini gizle' }, { role: 'unhide', label: 'Tümünü göster' }, { type: 'separator' }, { role: 'quit', label: 'Çık' }] }] : []),
+    ...(mac ? [{ label: '4a.render', submenu: [{ role: 'about', label: 'Hakkında' }, { type: 'separator' }, { role: 'hide', label: 'Gizle' }, { role: 'hideOthers', label: 'Diğerlerini gizle' }, { role: 'unhide', label: 'Tümünü göster' }, { type: 'separator' }, { role: 'quit', label: 'Çık' }] }] : []),
     { label: 'Düzen', submenu: [{ role: 'undo', label: 'Geri al' }, { role: 'redo', label: 'Yinele' }, { type: 'separator' }, { role: 'cut', label: 'Kes' }, { role: 'copy', label: 'Kopyala' }, { role: 'paste', label: 'Yapıştır' }, { role: 'selectAll', label: 'Tümünü seç' }] },
     { label: 'Görünüm', submenu: [{ role: 'reload', label: 'Yenile' }, { role: 'resetZoom', label: 'Gerçek boyut' }, { role: 'zoomIn', label: 'Büyüt' }, { role: 'zoomOut', label: 'Küçült' }, { role: 'togglefullscreen', label: 'Tam ekran' }] },
     { label: 'Pencere', submenu: [{ role: 'minimize', label: 'Küçült' }, { role: 'close', label: 'Kapat' }] },
