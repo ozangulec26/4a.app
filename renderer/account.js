@@ -42,9 +42,9 @@
     $('acc').classList.toggle('on', c.connected); $('acl').hidden = c.connected; $('acn').hidden = !c.connected; if (c.connected) name($('acn'), shown);
     $('acc').setAttribute('aria-label', c.connected ? `Hesaplar, ${shown}` : 'Giriş yap');
     kind = c.kind; $('clt').textContent = c.title || 'Yapay zekâ';
-    row('cl', c.connected, shown, c.connected ? host.web ? 'Kendi planınla' : `${c.title}, anahtar …${c.hint}` : 'Claude, ChatGPT, Gemini');
-    row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : host.web ? '' : 'Bağlı değil');
-    if (host.web) { $('clout').hidden = true; if ($('d5in')) { const l = document.createElement('a'); l.className = 'lnk'; l.href = 'https://myspace.d5render.com/login'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Aç'; $('d5in').replaceWith(l); } }
+    row('cl', c.connected, shown, c.connected ? host.web || host.yerel ? 'Kendi planınla' : `${c.title}, anahtar …${c.hint}` : 'Claude, ChatGPT, Gemini');
+    row('d5', d.connected, d.name || 'D5 Arco', d.connected ? 'D5 Arco' : host.web || host.yerel ? '' : 'Bağlı değil');
+    if (host.web || host.yerel) { $('clout').hidden = true; if ($('d5in')) { const l = document.createElement('a'); l.className = 'lnk'; l.href = 'https://myspace.d5render.com/login'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Aç'; $('d5in').replaceWith(l); } }
     dispatchEvent(new Event('gsync')); dispatchEvent(new CustomEvent('hesap', { detail: a }));
   }
   function shut() {

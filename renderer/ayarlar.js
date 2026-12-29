@@ -1,7 +1,7 @@
 /* Ayarlar penceresi: hesaplar, görünüm, yazı, cam, render, önbellek, genel, kısayollar, güncelleme */
 (() => {
   'use strict';
-  const $ = i => document.getElementById(i), host = window.studyo, root = document.documentElement, mac = host.platform === 'darwin';
+  const $ = i => document.getElementById(i), host = window.studyo, WEB = host.web || host.yerel, root = document.documentElement, mac = host.platform === 'darwin';
   const el = (t, text, cls) => { const e = document.createElement(t); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const btn = (text, f, cls = 'pill', label) => { const b = el('button', text, cls); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.onclick = f; return b; };
   const link = (t, href, cls = 'pill') => { const a = el('a', t, cls); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
@@ -74,7 +74,11 @@
     if (key === last || $('hs').contains(document.activeElement) && document.activeElement.type === 'password' && document.activeElement.value) return;
     last = key;
     const out = (t, f) => btn(t, f, 'hbtn'), many = ['claude', 'openai', 'gemini'].filter(k => a[k].connected).length > 1;
-    if (host.web) {
+    if (host.yerel) {
+      const c = a.ai; $('hs').replaceChildren(card(c.kind, c.title, c, 'Yanıtları bu veriyor. Kendi ' + c.title + ' hesabınla çalışır, API anahtarı istemez.', el('span')), card('d5', 'D5 Arco', { connected: false }, 'Kendi sayfasında açılır. Hazırladığın promptu oraya yapıştır.', link('Aç', 'https://myspace.d5render.com/login', 'hbtn')));
+      const g = el('div', null, 'hd2'); g.append(nameLine(c.kind, c)); $('hs').firstChild.append(g); return;
+    }
+    if (WEB) {
       const say = (k, t, text, b) => card(k, t, k === 'claude' ? a.claude : { connected: false }, text, b || el('span'));
       $('hs').replaceChildren(say('claude', 'Claude', 'Yanıtları bu veriyor. Kendi Claude planınla çalışır, API anahtarı istemez.'), say('openai', 'ChatGPT', 'Yalnızca masaüstü programında, API anahtarıyla.'), say('gemini', 'Gemini', 'Yalnızca masaüstü programında, API anahtarıyla.'), say('d5', 'D5 Arco', 'Kendi sayfasında açılır. Hazırladığın promptu oraya yapıştır.', link('Aç', 'https://myspace.d5render.com/login', 'hbtn'))); return;
     }
@@ -171,9 +175,9 @@
   const when = t => (t ? new Date(t).toLocaleString('tr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
   function srow(color, name, sub, size, bs) { const r = el('div', null, 'srow'), t = el('div'), s = el('small', sub), b = el('div', null, 'bt'); r.style.setProperty('--c', color); s.title = sub; t.append(el('b', name), s); b.append(...bs); r.append(el('i'), t, el('span', size), b); return r; }
   async function usage(r) {
-    if (host.web) { $('dstb').hidden = true; $('dstd').textContent = ''; $('dstt').textContent = '…'; }
+    if (WEB) { $('dstb').hidden = true; $('dstd').textContent = ''; $('dstt').textContent = '…'; }
     r ||= await host.storage.info(); home = r.home;
-    if (!host.web) $('dstt').textContent = fmt(r.items.reduce((n, i) => n + i.bytes, 0));
+    if (!WEB) $('dstt').textContent = fmt(r.items.reduce((n, i) => n + i.bytes, 0));
     $('dstd').textContent = r.disk ? `Diskte ${fmt(r.disk.free)} boş, toplam ${fmt(r.disk.total)}` : '';
     $('dstb').replaceChildren(...r.items.filter(i => i.bytes).map(i => { const e = el('i'); e.style.setProperty('--c', NAME[i.id][1]); e.style.flexGrow = i.bytes; return e; }));
     const L = [];
@@ -188,11 +192,11 @@
     /* proje proje: görsel, mesaj ve boyut */
     const [all, size] = await Promise.all([host.db.all(), host.storage.blobs()]), P = {};
     for (const [k, v] of Object.entries(all)) { const [c, id, sub] = k.split('/'); if (c !== 'projects') continue; const p = P[id] ||= { name: '', img: 0, msg: 0, bytes: 0 }; if (!sub) p.name = v.name; else if (sub === 'images') { p.img++; p.bytes += size[String(v.assetId).split('/').pop()] || 0; } else p.msg++; p.bytes += JSON.stringify(v).length; }
-    if (host.web) { const B = Object.values(size), img = B.reduce((n, x) => n + x, 0), txt = JSON.stringify(all).length; $('dstt').textContent = fmt(img + txt); $('dstl').replaceChildren(srow(NAME.gorseller[1], 'Görseller', B.length + ' dosya', fmt(img), []), srow(NAME.projeler[1], 'Projeler ve sohbetler', Object.keys(all).length + ' kayıt', fmt(txt), [])); }
+    if (WEB) { const B = Object.values(size), img = B.reduce((n, x) => n + x, 0), txt = JSON.stringify(all).length; $('dstt').textContent = fmt(img + txt); $('dstl').replaceChildren(srow(NAME.gorseller[1], 'Görseller', B.length + ' dosya', fmt(img), []), srow(NAME.projeler[1], 'Projeler ve sohbetler', Object.keys(all).length + ' kayıt', fmt(txt), [])); }
     const list = Object.values(P).filter(p => p.name).sort((x, y) => y.bytes - x.bytes);
     $('dstp').replaceChildren(...(list.length ? list.map(p => srow('transparent', p.name, `${p.img} görsel · ${p.msg} mesaj`, fmt(p.bytes), [])) : [el('p', 'Henüz proje yok.')]));
   }
-  $('yedek').onclick = async e => { const b = e.target; b.disabled = true; try { b.textContent = await host.storage.backup() ? 'Yedek alındı' : host.web ? 'İndir' : 'Klasör seç'; } catch { b.textContent = 'Yedek alınamadı'; } b.disabled = false; };
+  $('yedek').onclick = async e => { const b = e.target; b.disabled = true; try { b.textContent = await host.storage.backup() ? 'Yedek alındı' : WEB ? 'İndir' : 'Klasör seç'; } catch { b.textContent = 'Yedek alınamadı'; } b.disabled = false; };
 
   /* ---- kısayollar ---- */
   const M = mac ? '⌘' : 'Ctrl';
@@ -208,19 +212,19 @@
     const look = btn('Şimdi denetle', async () => { look.disabled = true; look.textContent = 'Bakılıyor…'; const r = await host.update.check(); state = { yok: 'Yeni sürüm yok.', hazir: 'Yeni sürüm hazır, sağ üstteki düğmeyle kurulur.', hata: 'GitHub\'a ulaşılamadı.', kapali: 'Bu kurulum kendini güncelleyemez.' }[r]; version(); });
     const n = el('div'), u = el('ul'); u.append(...(window.SURUM_NOTU || []).map(t => el('li', t))); n.append(u);
     const web = (t, x) => link(t, 'https://github.com/ozangulec26/4a.app' + x), note = row('Bu sürümdeki yenilikler', '', [n]); note.classList.add('wide');
-    $('sv').replaceChildren(...(host.web ? [row('Sürüm ' + ver, 'Web sürümü. Yenisi yayınlanınca sayfa kendiliğinden yenilenir.', []), note, row('Masaüstü programı', 'Mac ve Windows kurulumu, ChatGPT ve Gemini desteği.', [web('GitHub', '')])] : [row('Sürüm ' + ver, state || 'Kurulu olan sürüm.', [look]), row('Kendiliğinden güncelle', p.canUpdate ? 'Açılışta yeni sürüme bakar, indirir ve sonraki açılışta kurar.' : 'Bu kurulum türünde kapalı.', [sw]), note, row('GitHub', 'Kaynak kod, kurulum dosyaları ve lisanslar.', [web('Depo', ''), web('Sürümler', '/releases'), web('Lisanslar', '/tree/main/licenses')])]));
+    $('sv').replaceChildren(...(WEB ? [row('Sürüm ' + ver, host.yerel ? 'Yapay zekâ uygulamanın içinde çalışıyor. Yenisi için program klasöründe git pull yap.' : 'Web sürümü. Yenisi yayınlanınca sayfa kendiliğinden yenilenir.', []), note, row('Masaüstü programı', 'Mac ve Windows kurulumu, ChatGPT ve Gemini desteği.', [web('GitHub', '')])] : [row('Sürüm ' + ver, state || 'Kurulu olan sürüm.', [look]), row('Kendiliğinden güncelle', p.canUpdate ? 'Açılışta yeni sürüme bakar, indirir ve sonraki açılışta kurar.' : 'Bu kurulum türünde kapalı.', [sw]), note, row('GitHub', 'Kaynak kod, kurulum dosyaları ve lisanslar.', [web('Depo', ''), web('Sürümler', '/releases'), web('Lisanslar', '/tree/main/licenses')])]));
   }
 
   $('a_pick').onclick = () => window.modelMenu($('a_pick'), null, () => [A.model || window.RMODELS[0], A.res], (m, q) => { A.model = m; set('res', q); });
   addEventListener('load', () => marks()); if (document.readyState === 'complete') marks();
-  if (host.web) {
+  if (WEB) {
     const row = i => $(i).closest('.ar'); for (const e of [row('kdeg'), row('flocal'), ...[...document.querySelectorAll('#dz .sw[data-m]')].map(x => x.closest('.ar'))]) e.hidden = true;
-    $('pane-hesap').querySelector('p').textContent = 'Burada yanıtları kendi Claude planın verir.'; $('dstx').textContent = 'Projelerin ve görsellerin Claude hesabında, bu sayfanın kendi alanında durur.'; $('svx').textContent = '4a.render, Claude içinde.'; $('yedek').textContent = 'İndir'; row('yedek').querySelector('small').textContent = 'Projeleri ve sohbetleri tek dosyada indirir. Görseller sayfada kalır.';
+    $('pane-hesap').querySelector('p').textContent = host.yerel ? 'Burada yanıtları açtığın yapay zekâ uygulaması, kendi hesabınla verir.' : 'Burada yanıtları kendi Claude planın verir.'; $('dstx').textContent = 'Projelerin ve görsellerin Claude hesabında, bu sayfanın kendi alanında durur.'; $('svx').textContent = '4a.render, Claude içinde.'; $('yedek').textContent = 'İndir'; row('yedek').querySelector('small').textContent = 'Projeleri ve sohbetleri tek dosyada indirir. Görseller sayfada kalır.';
   }
   window.AYAR_KEYS = KEYS; window.AYAR_AC = p => { if (!$('dz').open) $('bgo').click(); open(p, true); };
   (async () => {
     ver = await host.version();
-    const d = host.web ? { 'settings/arayuz': await host.db.one('settings/arayuz').catch(() => undefined) } : await host.db.all(); for (const k of Object.keys(FIRST)) if (d['settings/arayuz']?.[k] !== undefined && typeof d['settings/arayuz'][k] === typeof FIRST[k]) A[k] = d['settings/arayuz'][k];
+    const d = WEB ? { 'settings/arayuz': await host.db.one('settings/arayuz').catch(() => undefined) } : await host.db.all(); for (const k of Object.keys(FIRST)) if (d['settings/arayuz']?.[k] !== undefined && typeof d['settings/arayuz'][k] === typeof FIRST[k]) A[k] = d['settings/arayuz'][k];
     apply(true); fonts(); accounts(await host.account.get());
   })();
   addEventListener('gsync', () => { const d = getComputedStyle($('dzq').children[8] || root); $('dz').style.setProperty('--pal', d.backgroundImage); });

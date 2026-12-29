@@ -7,7 +7,9 @@
   const use = n => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
   const none = async () => null, me = { kind: 'claude', title: 'Claude', connected: true, name: '', hint: '', model: '', models: [], remembered: true };
   const off = (kind, title) => ({ kind, title, connected: false, name: '', hint: '', model: '', models: [], remembered: false });
-  const account = async () => ({ ai: me, claude: me, openai: off('openai', 'ChatGPT'), gemini: off('gemini', 'Gemini'), d5: { connected: false, name: '' } });
+  let who = null; /* sol altta Claude hesabının adı; izin yoksa "Claude" yazar */
+  const person = () => (who ||= use('user').then(async u => { if (!u) return ''; const id = await u.id(); return (await u.profiles([id]))[id]?.name || ''; }).catch(() => ''));
+  const account = async () => (me.name = await Promise.race([person(), new Promise(r => setTimeout(() => r(''), 2500))]), { ai: me, claude: me, openai: off('openai', 'ChatGPT'), gemini: off('gemini', 'Gemini'), d5: { connected: false, name: '' } });
   async function all() {
     const db = await use('db'), out = {}; if (!db) return out;
     const P = await db.collection('projects').get(); for (const p of P.docs) out['projects/' + p.id] = p.data();
@@ -16,7 +18,7 @@
   window.studyo = {
     web: true, platform: /Mac|iP(hone|ad)/.test(navigator.platform) ? 'darwin' : 'web', version: async () => window.SURUM || '',
     db: { all, one: async k => { const db = await use('db'), s = db && await db.doc(k).get(); return s?.exists ? s.data() : undefined; }, set: async (k, v) => (await use('db'))?.doc(k).set(v) },
-    account: { get: account, connect: none, use: account, rename: account, model: account, disconnect: account, keys: none, onChange() {} },
+    account: { get: account, connect: none, use: account, rename: account, model: account, disconnect: account, keys: none, onChange: f => { person().then(async n => { if (n) f(await account()); }); } },
     d5: { open: none, logout: account }, prefs: { get: async () => ({}), set: async () => ({}) }, update: { check: none, apply: none, onState() {} },
     storage: {
       info: async () => ({ home: '', saveDir: '', items: [] }), open: none, clear: none, folder: none,

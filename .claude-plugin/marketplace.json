@@ -1,0 +1,6 @@
+{
+  "name": "4a-app",
+  "owner": { "name": "ozangulec26" },
+  "description": "4a.render, mimari render stüdyosu",
+  "plugins": [{ "name": "4a-render", "source": "./", "description": "Mimari render stüdyosu ve prompt kütüphanesi" }]
+}

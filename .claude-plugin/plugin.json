@@ -1,0 +1,9 @@
+{
+  "name": "4a-render",
+  "version": "1.0.24",
+  "description": "Mimari render stüdyosu: görsele göre gündüz, akşam ve gece promptları, 1248 promptluk kütüphane, karşılaştırma",
+  "author": { "name": "ozangulec26" },
+  "homepage": "https://github.com/ozangulec26/4a.app",
+  "skills": "./.agents/skills/",
+  "mcpServers": { "4a-render": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/sunucu.js"] } }
+}

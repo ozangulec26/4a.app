@@ -1,6 +1,8 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.23';
+window.SURUM = '1.0.24';
 window.SURUM_NOTU = [
+  'Claude Code, ChatGPT/Codex ve Antigravity içine kuruluyor. Yanıtları o uygulama kendi hesabınla veriyor, API anahtarı gerekmiyor.',
+  'Sol altta hesabın adı yazıyor. Ayarlar, Hesaplar sayfasından değiştirebilirsin.',
   'Prompt hazırlamadan önce binanın konumunu soruyor. Çevreyi görseldeki yerleşime ve o konuma göre yazıyor.',
   'Ham SketchUp görselini etiketi yanlış olsa da tanıyor, zemini ve boş kütleleri olduğu gibi bırakmıyor.',
   'Bütün promptlarda gerçek cam yansıması, süzülen ışık, doğal renk tonu ve yeni bina görünümü var. Akşam ve gece güneş gölgesi kalmıyor.',

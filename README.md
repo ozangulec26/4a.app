@@ -4,7 +4,9 @@
 
 > Bu depo erken sürümdür. Bugün neyin çalıştığı ve neyin planlandığı aşağıda ayrı ayrı yazılıdır.
 
-<p align="center"><img src="docs/ekran.jpg" alt="4a.render: aurora zemin, hesap paneli ve sohbet" width="92%"></p>
+<p align="center"><img src="docs/ekran.jpg" alt="4a.render: günbatımında bir ev, sohbet ve proje listesi" width="92%"></p>
+
+<p align="center"><img src="docs/ev-uc-hal.jpg" alt="Aynı ev: ham model, gündüz ve günbatımı" width="92%"><br><sub>Aynı ev: ham model, gündüz, günbatımı. Örnek görseldir: geometrisi Three.js koduyla kuruldu, ışığı Blender Cycles ile hesaplandı (<code>scripts/ev/</code>).</sub></p>
 
 ## Neden var?
 
@@ -13,6 +15,29 @@ Bir binanın render'ını almak için genelde dört beş program arasında gidip
 Daha önemlisi, yapay zekâ ile alınan render'larda bina sessizce değişir: bir kat eklenir, pencere aralığı kayar, tuğlanın rengi döner. Mimar için bu güzel bir görsel değil, yanlış bir görseldir.
 
 4a.render bu iki sorunu çözmek için yapılıyor. Projenin bütün görselleri ve konuşmaları bir arada durur, her çıktı referans modelle yan yana karşılaştırılır. Temel kural basittir: **bina değişmez, yalnızca ışığı, malzemesi ve atmosferi gerçeğe yaklaşır.**
+
+## Claude, ChatGPT/Codex ve Antigravity içinde
+
+Program bu üç uygulamanın içine kurulur. Stüdyo tarayıcıda açılır, soruları o uygulamadaki yapay zekâ senin kendi hesabınla yanıtlar. **API anahtarı gerekmez.** Node 20 ya da üstü yeterlidir.
+
+```bash
+git clone https://github.com/ozangulec26/4a.app
+cd 4a.app
+node kur.js          # bilgisayardaki uygulamaları bulur ve hepsine kurar
+node kur.js kaldir   # kaldırır
+```
+
+Komut satırı kullanmak istemezsen klasörü uygulamada aç ve "bunu kur" yaz, `AGENTS.md` ona yolu gösterir. Kurulumdan sonra uygulamayı yeniden başlat ve **"4a.render'ı aç"** yaz.
+
+| Uygulama | Ne eklenir | Elle kurmak istersen |
+| --- | --- | --- |
+| Claude Code | Araçlar ve skill | `/plugin marketplace add ozangulec26/4a.app`, sonra `/plugin install 4a-render@4a-app` |
+| ChatGPT / Codex | `~/.codex/config.toml` ve skill | `codex mcp add 4a-render -- node KLASÖR/mcp/sunucu.js` |
+| Antigravity | `~/.gemini/config/mcp_config.json` ve skill | MCP Servers, View raw config içine aynı komutu ekle |
+
+- **Ad:** sol altta kullanan kişinin adı yazar. Uygulama adını biliyorsa o verilir. Bilmiyorsa Claude'da `claude auth status` komutunun söylediği ad, ötekilerde git ya da bilgisayar kullanıcı adı görünür. Ayarlar, Hesaplar sayfasından değişir.
+- **Gizlilik:** stüdyo yalnızca bu bilgisayardan ve tek seferlik anahtarla açılır. Uygulamaların oturum ya da anahtar dosyaları okunmaz. Projeler `~/.4a-render` klasöründe durur, masaüstü programınınkinden ayrıdır.
+- Uygulama dinlemeyi bırakırsa ona "4a.render'ı dinle" yaz.
 
 ## Web sürümü
 
@@ -123,7 +148,9 @@ npm run dist:win # Windows'ta exe
 | `renderer/sahne.js` | Sahne komutları, prompt kurma, konum ve kamera |
 | `renderer/ekler.js` | Kütüphane, görselden okuma, çevre yazma, arama |
 | `renderer/kutuphane/` | 1248 prompt, `scripts/kutuphane/` üretir |
-| `skill/` | Claude skill'leri |
+| `mcp/`, `kur.js` | Claude Code, Codex ve Antigravity bağlantısı |
+| `skill/`, `.agents/skills/` | Skill'ler |
+| `scripts/ev/` | README'deki evin Three.js sahnesi |
 
 ## Lisanslar
 

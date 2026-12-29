@@ -5,6 +5,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { Store } = require('./store');
 const { AI, owner } = require('./ai');
+const { person } = require('../mcp/hesap');
+let human = ''; person('').then(n => { human = n; if (config) tell(); });
 const { Updater } = require('./updater');
 const storage = require('./storage');
 
@@ -49,7 +51,7 @@ const account = () => {
   const out = {}, d = config.get('d5') || {};
   for (const kind of Object.keys(AI)) {
     const c = config.get(kind) || {}, key = readKey(kind);
-    out[kind] = { kind, title: AI[kind].title, connected: !!key, name: c.name || '', hint: key ? c.hint : '', model: c.model || '', models: c.models || [], remembered: !!c.key };
+    out[kind] = { kind, title: AI[kind].title, connected: !!key, name: c.name || (key ? human : ''), hint: key ? c.hint : '', model: c.model || '', models: c.models || [], remembered: !!c.key };
   }
   /* yanıtları veren: en son giriş yapılan ya da kullanıcının seçtiği */
   const want = config.get('ai'), on = out[want]?.connected ? want : Object.keys(AI).find(k => out[k].connected);
