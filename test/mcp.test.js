@@ -32,13 +32,13 @@ test('stüdyo: soru uygulamaya gider, yanıt sayfaya döner, ad görünür', asy
 test('pencere açmadan prompt ve kütüphane', async () => {
   const c = client('codex', tmp()); try {
     await c.init(); assert.match((await c.tool('kutuphane_ara', { arama: 'modern villa sahil' })).content[0].text, /P0259: Modern villa, Sahil, Editoryal/i);
-    const r = (await c.tool('prompt_hazirla', { komut: '/akşam /kış', kat: '2 floors', malzeme: 'white render, timber', arabalar: ['white SUV'], konum: 'Bodrum', kutuphane: 259 })).content[0].text; for (const x of [/dusk photograph/, /Winter/, /REAL SURROUNDINGS/, /sun is below the horizon/, /Bodrum/, /near the sea/]) assert.match(r, x);
-    assert.match((await c.tool('prompt_hazirla', { komut: '/gece', bitmis_gunduz: true })).content[0].text, /Turn this daytime/); assert.equal((await c.tool('prompt_hazirla', { komut: '/sabah' })).isError, true);
+    const r = (await c.tool('prompt_hazirla', { komut: '/akşam /kış', kat: '2 floors', malzeme: 'white render, timber', arabalar: ['white SUV'], konum: 'Bodrum', kutuphane: 259 })).content[0].text; for (const x of [/architectural dusk photograph/, /Winter/, /KEEP EXACTLY THE SAME/, /DONE WHEN/, /sun is below the horizon/, /Bodrum/, /near the sea/]) assert.match(r, x);
+    assert.match((await c.tool('prompt_hazirla', { komut: '/gece', bitmis_gunduz: true })).content[0].text, /finished daytime architectural photograph/); assert.equal((await c.tool('prompt_hazirla', { komut: '/sabah' })).isError, true);
   } finally { c.p.kill(); }
 });
 test('kurulum Codex ve Antigravity ayarını yazar, geri alır, başkasına dokunmaz', () => {
   const h = tmp(), run = (...a) => require('node:child_process').spawnSync(process.execPath, [path.join(__dirname, '../kur.js'), ...a], { env: { ...process.env, HOME: h, USERPROFILE: h, PATH: h }, encoding: 'utf8' }), C = path.join(h, '.codex/config.toml'), A = path.join(h, '.gemini/config/mcp_config.json');
   fs.mkdirSync(path.dirname(C), { recursive: true }); fs.mkdirSync(path.dirname(A), { recursive: true }); fs.writeFileSync(C, 'model = "x"\n\n[mcp_servers.baska]\ncommand = "a"\n'); fs.writeFileSync(A, '{"mcpServers":{"baska":{"command":"b"}}}');
-  run(); run(); const t = fs.readFileSync(C, 'utf8'); assert.equal(t.split('[mcp_servers.4a-render]').length, 2); assert.match(t, /model = "x"[\s\S]*baska/); assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(A)).mcpServers), ['baska', '4a-render']); assert.ok(fs.existsSync(path.join(h, '.agents/skills/4a-render/SKILL.md')) && fs.existsSync(path.join(h, '.gemini/config/skills/4a-render/SKILL.md')));
+  run(); run(); const t = fs.readFileSync(C, 'utf8'); assert.equal(t.split('[mcp_servers.4a-render]').length, 2); assert.match(t, /model = "x"[\s\S]*baska/); assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(A)).mcpServers), ['baska', '4a-render']); assert.ok(fs.existsSync(path.join(h, '.agents/skills/prompt-master/references/templates.md')) && fs.existsSync(path.join(h, '.agents/skills/4a-render/SKILL.md')) && fs.existsSync(path.join(h, '.gemini/config/skills/4a-render/SKILL.md')));
   run('kaldir'); assert.equal(fs.readFileSync(C, 'utf8').trim(), 'model = "x"\n\n[mcp_servers.baska]\ncommand = "a"'); assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(A)).mcpServers), ['baska']); assert.ok(!fs.existsSync(path.join(h, '.agents/skills/4a-render')));
 });

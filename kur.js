@@ -2,9 +2,9 @@
 'use strict';
 /* 4a.render'ı Claude Code, ChatGPT/Codex ve Antigravity içine kurar: node kur.js   (kaldırmak için: node kur.js kaldir) */
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), { spawnSync } = require('node:child_process');
-const HOME = os.homedir(), SERVER = path.join(__dirname, 'mcp', 'sunucu.js'), SKILL = path.join(__dirname, '.agents', 'skills', '4a-render'), NAME = '4a-render', off = process.argv[2] === 'kaldir';
+const HOME = os.homedir(), SERVER = path.join(__dirname, 'mcp', 'sunucu.js'), SKILLS = path.join(__dirname, '.agents', 'skills'), NAME = '4a-render', off = process.argv[2] === 'kaldir';
 const run = (c, a) => { const r = spawnSync(c, a, { encoding: 'utf8', timeout: 30000, windowsHide: true, shell: process.platform === 'win32' }); return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || '') }; }, has = c => run(c, ['--version']).ok, q = s => (process.platform === 'win32' ? `"${s}"` : s);
-const there = p => fs.existsSync(p), skill = dir => { const to = path.join(dir, NAME); if (off) fs.rmSync(to, { recursive: true, force: true }); else { fs.mkdirSync(dir, { recursive: true }); fs.cpSync(SKILL, to, { recursive: true }); } };
+const there = p => fs.existsSync(p), MARK = '.4a-render', skill = dir => { for (const n of [NAME, 'prompt-master', 'impeccable']) { const to = path.join(dir, n), ours = n === NAME || there(path.join(to, MARK)); if (off) { if (ours) fs.rmSync(to, { recursive: true, force: true }); continue; } if (there(to) && !ours) continue; /* kullanıcının kendi kurduğu skill'e dokunulmaz */ fs.mkdirSync(dir, { recursive: true }); fs.cpSync(path.join(SKILLS, n), to, { recursive: true }); fs.writeFileSync(path.join(to, MARK), ''); } };
 const say = (n, ok, t) => console.log(`${ok ? '✓' : '–'} ${n}: ${t}`), done = off ? 'kaldırıldı' : 'kuruldu, uygulamayı yeniden başlat'; let any = false;
 
 if (has('claude') || there(path.join(HOME, '.claude'))) {

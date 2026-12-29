@@ -1,7 +1,7 @@
 {
   "name": "4a-app",
   "productName": "4a.render",
-  "version": "1.0.24",
+  "version": "1.0.25",
   "description": "Claude ile mimari çizim ve prompt, D5 Arco ile render: mimarlar için masaüstü stüdyosu",
   "author": "ozangulec26",
   "homepage": "https://github.com/ozangulec26/4a.app",
@@ -9,6 +9,7 @@
   "private": true,
   "main": "src/main.js",
   "scripts": {
+    "tasarim": "npx --yes impeccable@4.13.22 detect renderer/",
     "font": "node scripts/font.js",
     "start": "electron .",
     "test": "node --test",

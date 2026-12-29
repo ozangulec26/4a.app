@@ -5,6 +5,8 @@ description: 4a.render mimari render stüdyosunu açar ve yanıtlar. Kullanıcı
 
 # 4a.render
 
+Her promptta standart `prompt-master` skill'idir. `prompt_hazirla` ve stüdyo bu standardı kendiliğinden uygular. Promptu kendin yazacaksan önce `prompt-master` skill'ini oku; görsel düzenlemede Template J geçerlidir ve sıra şudur: Reference image, Task, KEEP EXACTLY THE SAME, CHANGE, HOW MUCH TO CHANGE, STYLE, DONE WHEN, AVOID.
+
 Araçlar `4a-render` MCP sunucusundan gelir. Araçlar yoksa program klasöründe `node kur.js` çalıştırılmasını ve uygulamanın yeniden başlatılmasını iste.
 
 ## Stüdyoyu açmak

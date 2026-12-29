@@ -9,6 +9,8 @@ Kullanıcının beğendiği, denenmiş prompt seti. Amaç: binanın şekli, malz
 
 ## Nasıl çalışılır
 
+**Standart:** Her prompt `prompt-master` skill'ine göre yazılır. Aşağıdaki metinler içerik kaynağıdır; kullanıcıya verilen prompt şu sırayla ve tekrarsız kurulur: Reference image, Task, KEEP EXACTLY THE SAME, CHANGE, HOW MUCH TO CHANGE, STYLE, DONE WHEN, AVOID. Promptun altına bir satırla hedef araç yazılır.
+
 1. Kullanıcının yüklediği görsele bak. BUILDING bölümündeki köşeli parantezleri o binaya göre doldur: kat sayısı, her malzemenin rengi ve yeri, çerçeve, korkuluk, saçak, çatı. Görselde görünmeyen bir şeyi yazma.
 2. Prompt'u tek parça ve kopyalanabilir tek bir kod bloğunda ver. Dil varsayılan olarak İngilizcedir. Kullanıcı Türkçe isterse ya da Render Stüdyosu'nda `settings/arayuz` belgesinin `dil` alanı `tr` ise Türkçe ver. Parça parça değişiklik listesi verme. Açıklamayı Türkçe ve kısa yaz.
 3. LIGHT, SKY ve ATMOSPHERE metinlerini kullanıcı istemedikçe değiştirme. ENVIRONMENT ve LIGHTING için aşağıdaki Gerçekçilik bölümünü uygula. Beğenilen renk tonları ve atmosfer bunlardan geliyor.

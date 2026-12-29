@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "reason": "Kullanıcının Ayarlar'dan seçtiği yazı tiplerinden biri"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "reason": "Kullanıcı seçti: varsayılan başlık yazısı"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "reason": "Kullanıcının Ayarlar'dan seçtiği yazı tiplerinden biri"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "renderer/index.html"
+        ],
+        "createdAt": "2026-12-29T12:11:16.638Z",
+        "reason": "Boşluk sade.css içinde veriliyor; açık programın tarayıcı taraması temiz"
+      }
+    ],
+    "ignoreRules": [],
+    "ignoreFiles": []
+  }
+}

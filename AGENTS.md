@@ -14,7 +14,8 @@ Mimarlar için render stüdyosu. Arayüz Türkçedir, kullanıcıya Türkçe, sa
 
 - `renderer/` tek arayüzdür: masaüstü (Electron), web (Claude artifact) ve yerel (`mcp/`) sürümleri aynı dosyaları kullanır. Farklar `web.js`, `bridge.js` ve `mcp/yerel.js` içindedir.
 - `mcp/sunucu.js` bağımlılıksız MCP sunucusudur. `mcp/studyo.js` stüdyoyu yalnızca 127.0.0.1 üzerinde, tek seferlik anahtarla açar.
+- Prompt standardı `.agents/skills/prompt-master/` (nidhinjs/prompt-master, MIT, olduğu gibi durur). Yeni ya da değişen her prompt buna uyar.
 - Promptlar `renderer/sahne.js` içinde kurulur. Kütüphaneyi elle değiştirme, `scripts/kutuphane/` içini değiştirip `node scripts/kutuphane/uret.js` çalıştır.
 - Değişiklikten sonra `npm test`.
-- Arayüz koyu, bulanık ve kutusuz kalır, simgeler küçük olur.
+- Tasarım standardı `.agents/skills/impeccable/` (pbakaus/impeccable, Apache 2.0, olduğu gibi durur). Her arayüz işinde önce o skill, `PRODUCT.md` ve `DESIGN.md` okunur, sonunda `npm run tasarim` çalıştırılır. Yenileme var olan görünümü korur: koyu, bulanık, kutusuz, küçük simgeli.
 - Oturum ya da anahtar dosyası okuyan kod ekleme. API anahtarı arayüze ya da depoya yazılmaz. Melodrama font dosyası lisansı gereği depoya girmez.

@@ -1,6 +1,8 @@
 /* Güncelleme sayfasında ve sağ alttaki sürüm notunda görünür. Her sürümde güncellenir. */
-window.SURUM = '1.0.24';
+window.SURUM = '1.0.25';
 window.SURUM_NOTU = [
+  'Arayüz impeccable standardıyla denetlendi: telefonda simgeler daha kolay basılıyor, küçük yazılar daha okunur, klavye odağı her yerde görünüyor.',
+  'Bütün promptlar prompt-master standardında: önce korunacaklar, sonra yalnızca değişecekler, ölçülebilir bitiş koşulu. Akşam promptu üçte bir kısaldı.',
   'Claude Code, ChatGPT/Codex ve Antigravity içine kuruluyor. Yanıtları o uygulama kendi hesabınla veriyor, API anahtarı gerekmiyor.',
   'Sol altta hesabın adı yazıyor. Ayarlar, Hesaplar sayfasından değiştirebilirsin.',
   'Prompt hazırlamadan önce binanın konumunu soruyor. Çevreyi görseldeki yerleşime ve o konuma göre yazıyor.',
